@@ -2,6 +2,7 @@
 //   node tests/retroarch.mjs <app folder> <hand.exe> <folder for the report> <RetroArch's folder>      with SNAPAPP_APP=translate
 import { spawn } from 'node:child_process';
 import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createSocket } from 'node:dgram';
 import http from 'node:http';
 import path from 'node:path';
 import { said, home, wait, now, say, is, handRun, hand, start, quit, page } from './pc.mjs';
@@ -17,10 +18,12 @@ const ask = (address, picture, heads = {}) => new Promise((done) => {
   const q = http.request(address, { method: 'POST', headers: { 'Content-Length': Buffer.byteLength(body), ...heads } }, (r) => { const parts = []; r.on('data', (d) => parts.push(d)); r.on('end', () => { let says = {}; try { says = JSON.parse(Buffer.concat(parts)); } catch { /* not JSON */ } done({ status: r.statusCode, ...says }); }); });
   q.on('error', (e) => done({ status: 0, error: e.message })); q.end(body);
 });
+// RetroArch's own command for its AI Service key: the test hand's key is up again before RetroArch looks.
+const key = () => new Promise((done) => { const line = createSocket('udp4'); line.send('AI_SERVICE', 55355, '127.0.0.1', () => { line.close(); done(); }); });
 const scene = readFileSync('tests/retro/scene1.png');
 
 try {
-  await hand('keys', '{ESC}'); await start(); const app = await page(); await app.until(`document.body.dataset.view === 'home'`);
+  await hand('display', 1600, 1000); await wait(1500); await hand('keys', '{ESC}'); await start(); const app = await page(); await app.until(`document.body.dataset.view === 'home'`);
   is((await ask('http://127.0.0.1:4404/?output=image,png', scene)).status === 0, 'nobody answers while the switch is off');
   await app.run(`document.getElementById('retroarch').click()`); await wait(700);
   is(await app.run(`return !document.getElementById('retro-how').hidden && document.getElementById('retro-how').textContent.includes('http://localhost:4404')`), `the switch says how: ${await app.run(`return document.getElementById('retro-how').textContent`)}`); await app.shot('page-1-switch');
@@ -38,18 +41,18 @@ try {
 
   // ---------- RetroArch ----------
   const config = path.join(retro, 'test.cfg');
-  const set = { ai_service_enable: true, ai_service_mode: 0, ai_service_pause: false, input_ai_service: 'f8', video_driver: 'd3d11', audio_enable: false, video_fullscreen: false, pause_nonactive: false, menu_enable_widgets: true, video_scale: 3, video_windowed_position_x: 60, config_save_on_exit: false, check_firmware_before_loading: false, notification_show_autoconfig: false, video_font_enable: true, video_smooth: false, log_verbosity: true };
+  const set = { ai_service_enable: true, ai_service_mode: 0, ai_service_pause: false, input_ai_service: 'f8', network_cmd_enable: true, network_cmd_port: 55355, stdin_cmd_enable: false, video_driver: 'd3d11', audio_enable: false, video_fullscreen: false, pause_nonactive: false, menu_enable_widgets: true, video_scale: 3, video_windowed_position_x: 60, config_save_on_exit: false, check_firmware_before_loading: false, notification_show_autoconfig: false, video_font_enable: true, video_smooth: false, log_verbosity: true };
   const open = async (more = {}) => { writeFileSync(config, Object.entries({ ...set, ...more }).map(([k, v]) => `${k} = "${v}"`).join('\n')); const run = spawn(path.join(retro, 'retroarch.exe'), ['--config', config, '--verbose', '--log-file', path.join(said, 'retroarch.log'), '-L', path.join(retro, 'cores', 'lutro_libretro.dll'), path.join(game, 'main.lua')], { cwd: retro, stdio: 'ignore' }); await wait(9000); return run; };
   let run = await open(); say(`        windows: ${await hand('windows')}`); await shot('retro-1-game');
-  let n = last().n; began = Date.now(); await hand('keys', '{F8}'); one = await next(n); tell(one); is(/ship/i.test(all(one)) && /inn/i.test(all(one)), `RetroArch's own key: translated ${Date.now() - began} ms after it was pressed`);
+  let n = last().n; began = Date.now(); await key(); one = await next(n); tell(one); is(/ship/i.test(all(one)) && /inn/i.test(all(one)), `RetroArch's own key: translated ${Date.now() - began} ms after it was pressed`);
   await wait(900); await shot('retro-2-translated');
-  n = last().n; await hand('keys', '{F8}'); await wait(1500); await shot('retro-3-again'); say(`        pressed again: ${last().n - n} more asked`); run.kill(); await wait(1500);
+  n = last().n; await key(); await wait(1500); await shot('retro-3-again'); say(`        pressed again: ${last().n - n} more asked`); run.kill(); await wait(1500);
 
   // ---------- live ----------
-  run = await open({ ai_service_url: 'http://localhost:4404/live' }); n = last().n; await hand('keys', '{F8}'); one = await next(n); tell(one); is(/ship/i.test(all(one)), 'live: the first words'); await wait(1500); await shot('retro-4-live');
+  run = await open({ ai_service_url: 'http://localhost:4404/live' }); n = last().n; await key(); one = await next(n); tell(one); is(/ship/i.test(all(one)), 'live: the first words'); await wait(1500); await shot('retro-4-live');
   n = last().n; writeFileSync(path.join(game, 'next.txt'), ''); const until = Date.now() + 12000; while (Date.now() < until && !/cave|treasure/i.test(all(last()))) await wait(100); tell(last()); is(/cave|treasure/i.test(all(last())), 'and the next words by themselves'); await wait(1200); await shot('retro-5-live-next');
   is(last().Left === 11, `a live run is one of the free ones (${last().Left} left)`);
-  await hand('keys', '{F8}'); await wait(1500); n = last().n; await wait(2500); await shot('retro-6-off'); is(last().n === n, 'the key ends it'); run.kill();
+  await key(); await wait(1500); n = last().n; await wait(2500); await shot('retro-6-off'); is(last().n === n, 'the key ends it'); run.kill();
   app.close(); await quit(); is((await ask('http://127.0.0.1:4404/', scene)).status === 0, 'and nobody answers once the app is closed');
 } catch (error) { now.wrong++; say(`WRONG   stopped: ${error.stack}`); await shot('screen-stopped'); }
 const log = path.join(home, 'log.txt'); say(`        log: ${existsSync(log) ? readFileSync(log, 'utf8').trim().replaceAll('\n', '\n        ') : 'nothing'}`);
