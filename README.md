@@ -29,11 +29,15 @@ Clicks and keys go through the translation to the game under it. Play in a windo
 
 The app can be the translator behind RetroArch's [AI Service](https://docs.libretro.com/guides/ai-service/): RetroArch sends the picture of the game when you press its AI Service key, and lays the translation over the game, in full screen too. No key from Google or Azure, no Python, and it works offline.
 
+| The game in RetroArch | After its AI Service key |
+|---|---|
+| ![A small game in Japanese in RetroArch](docs/retroarch-before.webp) | ![The same game with the words in English, in the place of the Japanese ones](docs/retroarch-after.webp) |
+
 1. Choose the two languages in the app and download them, then turn on the RetroArch switch in its window.
 2. In RetroArch, turn on Settings > AI Service. Its URL is already `http://localhost:4404/`, and its output stays on Image Mode.
 3. Under Settings > Input > Hotkeys, give AI Service a key.
 
-With `http://localhost:4404/live` as the URL, one press goes on translating as the words change, until the key is pressed again. In RetroBat, the URL goes under AI game translation in the game settings. The service answers only programs on the same PC, only while the switch is on, and refuses requests from web pages. How it works is [src/Service.cs](src/Service.cs), and the test that presses the key in RetroArch itself is [tests/retroarch.mjs](tests/retroarch.mjs).
+With `http://localhost:4404/live` as the URL, one press goes on translating as the words change, until the key is pressed again. In RetroBat, the URL goes under AI game translation in the game settings. The text also goes to RetroArch's Narrator Mode. The service answers only programs on the same PC, only while the switch is on, and refuses requests from web pages. How it works is [src/Service.cs](src/Service.cs), and the test that presses the key in RetroArch itself, in 1.22.2 and in the newest nightly, is [tests/retroarch.mjs](tests/retroarch.mjs).
 
 ## Languages
 
