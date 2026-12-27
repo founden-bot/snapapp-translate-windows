@@ -1,7 +1,7 @@
 // RetroArch itself, with the app as its AI Service: a small game in Japanese, its translate key, and what is on the screen then.
 //   node tests/retroarch.mjs <app folder> <hand.exe> <folder for the report> <RetroArch's folder>      with SNAPAPP_APP=translate
 import { spawn } from 'node:child_process';
-import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createSocket } from 'node:dgram';
 import http from 'node:http';
 import path from 'node:path';
@@ -50,9 +50,10 @@ try {
 
   // ---------- live ----------
   run = await open({ ai_service_url: 'http://localhost:4404/live' }); n = last().n; await key(); one = await next(n); tell(one); is(/ship/i.test(all(one)), 'live: the first words'); await wait(1500); await shot('retro-4-live');
-  n = last().n; writeFileSync(path.join(game, 'next.txt'), ''); const until = Date.now() + 12000; while (Date.now() < until && !/cave|treasure/i.test(all(last()))) await wait(100); tell(last()); is(/cave|treasure/i.test(all(last())), 'and the next words by themselves'); await wait(1200); await shot('retro-5-live-next');
+  n = last().n; writeFileSync(path.join(retro, 'next.txt'), ''); const until = Date.now() + 12000; while (Date.now() < until && !/cave|treasure/i.test(all(last()))) await wait(100); tell(last()); is(/cave|treasure/i.test(all(last())), 'and the next words by themselves'); await wait(1200); await shot('retro-5-live-next');
   is(last().Left === 11, `a live run is one of the free ones (${last().Left} left)`);
-  await key(); await wait(1500); n = last().n; await wait(2500); await shot('retro-6-off'); is(last().n === n, 'the key ends it'); run.kill();
+  await key(); await wait(1500); n = last().n; rmSync(path.join(retro, 'next.txt')); await wait(3000); await shot('retro-6-off'); is(last().n === n, 'the key ends it: the words changed and nothing was asked');
+  await key(); await wait(1500); await shot('retro-7-cleared'); run.kill();
   app.close(); await quit(); is((await ask('http://127.0.0.1:4404/', scene)).status === 0, 'and nobody answers once the app is closed');
 } catch (error) { now.wrong++; say(`WRONG   stopped: ${error.stack}`); await shot('screen-stopped'); }
 const log = path.join(home, 'log.txt'); say(`        log: ${existsSync(log) ? readFileSync(log, 'utf8').trim().replaceAll('\n', '\n        ') : 'nothing'}`);

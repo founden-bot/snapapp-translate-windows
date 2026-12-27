@@ -15,7 +15,7 @@
     <projectSourceUrl>https://github.com/founden-bot/snapapp-translate-windows</projectSourceUrl>
     <docsUrl>https://snapapp.im/translate-screen-windows</docsUrl>
     <bugTrackerUrl>https://github.com/founden-bot/snapapp-translate-windows/issues</bugTrackerUrl>
-    <tags>translator screen-translator game-translator ocr offline japanese visual-novel manga subtitles overlay</tags>
+    <tags>translator screen-translator game-translator ocr offline japanese visual-novel manga subtitles overlay retroarch</tags>
     <summary>Translates games, comics, videos and programs right on the screen, on the PC itself: no key, no account, no service.</summary>
     <description><![CDATA[
 Press Alt+Shift+T in any program or game and drag over the words, or click a window. The translation lies over them, in the same place and in the same colours. Turn on Live and that part is read again whenever it changes: the lines of a game, a chat, or subtitles that are part of a video.
@@ -24,6 +24,7 @@ Press Alt+Shift+T in any program or game and drag over the words, or click a win
 - Reads 23 languages, among them Japanese (also written downwards, as in manga), Chinese, Korean, English and Russian, and translates between them
 - Reads and translates on the PC: no key for a service, no account, and it works offline once a language is downloaded
 - Clicks and keys go through the translation to the game under it
+- Can be the translator behind RetroArch's AI Service key, also in full screen: https://snapapp.im/retroarch-ai-service
 - One shortcut for the same part again, one for the original and back; copies the original or the translation
 - Windows 10 (1809) or later and Windows 11, x64 and Arm64
 

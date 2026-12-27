@@ -79,6 +79,7 @@ namespace SnapAppWindows
                     if (seen == null || seen.Width != picture.Width || seen.Height != picture.Height) { seen?.Dispose(); seen = new Canvas(picture.Width, picture.Height); }
                     seen.From(picture, new Rectangle(0, 0, picture.Width, picture.Height));
                 }
+                else await Task.Delay(250); // RetroArch asks again at once: nothing new to say, so let the game have the processor
                 asked = DateTime.UtcNow; return shown;
             }
         }
