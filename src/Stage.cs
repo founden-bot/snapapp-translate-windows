@@ -1,0 +1,91 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace SnapAppWindows
+{
+    /// <summary>
+    /// Where the game stands in RetroArch's window. RetroArch up to 1.22 lays an answer over its whole window, the black bars
+    /// next to the game included, and does not say where the game is; so the app looks, and draws the answer for the window.
+    /// From April 28, 2026 on it lays an answer over the game alone (libretro/RetroArch, pull request 18986).
+    /// </summary>
+    internal static class Stage
+    {
+        private delegate bool Each(IntPtr hwnd, IntPtr extra);
+        [DllImport("user32.dll")] private static extern bool EnumWindows(Each each, IntPtr extra);
+        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr hwnd, out Native.RECT value);
+        [DllImport("user32.dll")] private static extern bool ClientToScreen(IntPtr hwnd, ref Point at);
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint process);
+        [DllImport("kernel32.dll")] private static extern IntPtr OpenProcess(uint access, bool inherit, uint process);
+        [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr handle);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "QueryFullProcessImageNameW")] private static extern bool NameOf(IntPtr process, uint how, StringBuilder name, ref uint length);
+
+        private static readonly DateTime fits = new DateTime(2026, 4, 28);
+        private static Size window, frame; private static Rectangle found; private static IntPtr whose; private static bool old;
+
+        /// <summary>The size of the picture to answer with and where in it the game is; empty when no RetroArch window is there to ask.</summary>
+        /// <param name="look">Whether nothing of an earlier answer lies over the game, so that its edges can be seen.</param>
+        public static bool Find(Canvas game, bool look, out Size all, out Rectangle at)
+        {
+            all = Size.Empty; at = Rectangle.Empty; IntPtr hwnd = IntPtr.Zero;
+            EnumWindows((one, _) => { if (IsWindowVisible(one) && !IsIconic(one) && Native.ClassOf(one) == "RetroArch") { hwnd = one; return false; } return true; }, IntPtr.Zero);
+            if (hwnd == IntPtr.Zero || !GetClientRect(hwnd, out var r) || r.Width < 100 || r.Height < 80) return false;
+            if (hwnd != whose) { whose = hwnd; old = Built(hwnd) < fits; window = Size.Empty; }
+            var size = new Size(r.Width, r.Height); var games = new Size(game.Width, game.Height);
+            if (look || size != window || games != frame)
+            {
+                var corner = Point.Empty; ClientToScreen(hwnd, ref corner);
+                using (var seen = new Canvas(size.Width, size.Height)) { seen.Take(corner); found = Match(Inside(game), games, Inside(seen), size); }
+                window = size; frame = games;
+            }
+            double less = Math.Min(1, 1920.0 / size.Width); Rectangle Less(Rectangle q) => new Rectangle((int)Math.Round(q.X * less), (int)Math.Round(q.Y * less), (int)Math.Round(q.Width * less), (int)Math.Round(q.Height * less));
+            at = Less(found); all = Less(new Rectangle(Point.Empty, size)).Size;
+            if (!old) { all = at.Size; at.Location = Point.Empty; }
+            return true;
+        }
+
+        /// <summary>The part of a picture that is not black: what is left without black bars, or a game's own dark edges.</summary>
+        internal static unsafe Rectangle Inside(Canvas of)
+        {
+            int w = of.Width, h = of.Height; var columns = new int[w]; var rows = new int[h]; byte* p = (byte*)of.Bits;
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++, p += 4) if (p[0] > 28 || p[1] > 28 || p[2] > 28) { columns[x]++; rows[y]++; }
+            int First(int[] all, int least) { for (int i = 0; i < all.Length; i++) if (all[i] > least) return i; return -1; }
+            int Last(int[] all, int least) { for (int i = all.Length - 1; i >= 0; i--) if (all[i] > least) return i; return -1; }
+            int x0 = First(columns, h / 100), x1 = Last(columns, h / 100), y0 = First(rows, w / 100), y1 = Last(rows, w / 100);
+            return x0 < 0 || y0 < 0 ? Rectangle.Empty : Rectangle.FromLTRB(x0, y0, x1 + 1, y1 + 1);
+        }
+
+        /// <summary>
+        /// The game's own not-black part and the window's are the same thing at two sizes; that says where the whole of the game
+        /// is. When it cannot be so (a message over the bars, a scene all in the dark), it is as high as the window and 4 : 3, as
+        /// the games of old consoles are.
+        /// </summary>
+        internal static Rectangle Match(Rectangle game, Size games, Rectangle seen, Size all)
+        {
+            if (game.Width * 4 > games.Width && game.Height * 4 > games.Height && !seen.IsEmpty)
+            {
+                double x = (double)seen.Width / game.Width, y = (double)seen.Height / game.Height;
+                var at = new Rectangle((int)Math.Round(seen.X - game.X * x), (int)Math.Round(seen.Y - game.Y * y), (int)Math.Round(games.Width * x), (int)Math.Round(games.Height * y));
+                double shape = x / y; int right = all.Width - at.Right, foot = all.Height - at.Bottom, few = Math.Max(4, all.Width / 60);
+                if (shape > 0.6 && shape < 1.7 && at.X >= -few && at.Y >= -few && right >= -few && foot >= -few && Math.Abs(at.X - right) <= few && Math.Abs(at.Y - foot) <= few) return at;
+            }
+            int wide = Math.Min(all.Width, all.Height * 4 / 3), high = Math.Min(all.Height, all.Width * 3 / 4); return new Rectangle((all.Width - wide) / 2, (all.Height - high) / 2, wide, high);
+        }
+
+        /// <summary>When this program was made, as its own file says.</summary>
+        private static DateTime Built(IntPtr hwnd)
+        {
+            try
+            {
+                GetWindowThreadProcessId(hwnd, out uint id); var process = OpenProcess(0x1000, false, id); if (process == IntPtr.Zero) return DateTime.MinValue;
+                var name = new StringBuilder(1024); uint length = 1024; bool named = NameOf(process, 0, name, ref length); CloseHandle(process); if (!named) return DateTime.MinValue;
+                using (var file = new BinaryReader(new FileStream(name.ToString(), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))) { file.BaseStream.Position = 0x3C; int at = file.ReadInt32(); file.BaseStream.Position = at + 8; var made = new DateTime(1970, 1, 1).AddSeconds(file.ReadUInt32()); Log.Write("RetroArch made " + made.ToString("yyyy-MM-dd")); return made; }
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { return DateTime.MinValue; }
+        }
+    }
+}

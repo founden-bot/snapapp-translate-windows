@@ -48,10 +48,13 @@ try {
   await wait(900); await shot('retro-2-translated');
   n = last().n; await key(); await wait(1500); await shot('retro-3-again'); say(`        pressed again: ${last().n - n} more asked`); run.kill(); await wait(1500);
 
+  // ---------- the whole screen, with the bars next to the game ----------
+  run = await open({ video_fullscreen: true, video_windowed_fullscreen: true }); await shot('retro-8-full'); n = last().n; await key(); one = await next(n); is(/ship/i.test(all(one)), 'on the whole screen'); await wait(1200); await shot('retro-9-full-translated'); run.kill(); await wait(1500);
+
   // ---------- live ----------
   run = await open({ ai_service_url: 'http://localhost:4404/live' }); n = last().n; await key(); one = await next(n); tell(one); is(/ship/i.test(all(one)), 'live: the first words'); await wait(1500); await shot('retro-4-live');
   n = last().n; writeFileSync(path.join(retro, 'next.txt'), ''); const until = Date.now() + 12000; while (Date.now() < until && !/cave|treasure/i.test(all(last()))) await wait(100); tell(last()); is(/cave|treasure/i.test(all(last())), 'and the next words by themselves'); await wait(1200); await shot('retro-5-live-next');
-  is(last().Left === 11, `a live run is one of the free ones (${last().Left} left)`);
+  is(last().Left === 10, `a live run is one of the free ones (${last().Left} left)`);
   await key(); await wait(1500); n = last().n; rmSync(path.join(retro, 'next.txt')); await wait(3000); await shot('retro-6-off'); is(last().n === n, 'the key ends it: the words changed and nothing was asked');
   await key(); await wait(1500); await shot('retro-7-cleared'); run.kill();
   app.close(); await quit(); is((await ask('http://127.0.0.1:4404/', scene)).status === 0, 'and nobody answers once the app is closed');

@@ -56,6 +56,14 @@ namespace SnapAppWindows
             if (!service.Up) { service.Dispose(); service = null; Deaf = true; }
         }
 
+        /// <summary>The answer as large as RetroArch shows it, so that its letters are sharp, and where the game stands in its window.</summary>
+        private static byte[] Drawn(List<Engine.Block> blocks, Canvas game, bool look, string to)
+        {
+            if (!Stage.Find(game, look, out var all, out var at)) return Overlay.Png(blocks, new Size(game.Width, game.Height), to);
+            double x = (double)at.Width / game.Width, y = (double)at.Height / game.Height;
+            return Overlay.Png(blocks.Select(b => new Engine.Block { At = new Rectangle(at.X + (int)Math.Round(b.At.X * x), at.Y + (int)Math.Round(b.At.Y * y), (int)Math.Round(b.At.Width * x), (int)Math.Round(b.At.Height * y)), Tall = b.Tall * y, Rows = b.Rows, Upright = b.Upright, Text = b.Text, Said = b.Said, Back = b.Back, Ink = b.Ink }).ToList(), all, to);
+        }
+
         /// <summary>One picture of a game from RetroArch. Pressed once is one translation; its live runs count and end as this app's own do.</summary>
         private async Task<Service.Reply> Answer(Service.Ask ask)
         {
@@ -75,7 +83,7 @@ namespace SnapAppWindows
                     if (answer.Kind != "said") { engine?.Close(); return Sorry(Words.Get("failed")); }
                     if (ask.Live && !answer.Pro && now - began > TimeSpan.FromMinutes(Free("liveMinutes"))) return Sorry(Words.Get("liveEnded", Free("liveMinutes")) + ". " + Words.Get("retroPro"));
                     if (answer.Blocks.Count == 0 && !ask.Live) return Sorry("No text found."); // RetroArch knows these words
-                    shown = new Service.Reply { Goes = ask.Live, Image = ask.Image ? Overlay.Png(answer.Blocks, ask.Picture.Size, to) : null, Text = ask.Text ? string.Join("\n", answer.Blocks.Select(b => b.Said)) : null };
+                    shown = new Service.Reply { Goes = ask.Live, Image = ask.Image ? Drawn(answer.Blocks, picture, !goes, to) : null, Text = ask.Text ? string.Join("\n", answer.Blocks.Select(b => b.Said)) : null };
                     if (seen == null || seen.Width != picture.Width || seen.Height != picture.Height) { seen?.Dispose(); seen = new Canvas(picture.Width, picture.Height); }
                     seen.From(picture, new Rectangle(0, 0, picture.Width, picture.Height));
                 }
