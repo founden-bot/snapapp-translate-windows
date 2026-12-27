@@ -94,10 +94,10 @@ namespace SnapAppWindows
         private static void Paint(Graphics pen, List<Piece> pieces, string family, bool leftward)
         {
             pen.Clear(nothing); pen.SmoothingMode = SmoothingMode.None;
+            foreach (var p in pieces) Look.Fill(pen, p.Box, Math.Min(5, p.Box.Height / 5f), p.Back); // all of them first: a patch never lies on the words next to it
             foreach (var p in pieces)
             {
                 int pad = Math.Max(2, (int)(p.Size * 0.14));
-                Look.Fill(pen, p.Box, Math.Min(5, p.Box.Height / 5f), p.Back);
                 using (var font = new Font(family, p.Size, GraphicsUnit.Pixel))
                 {
                     var how = Plain | TextFormatFlags.WordBreak | (p.Middle ? TextFormatFlags.HorizontalCenter : leftward ? TextFormatFlags.Right | TextFormatFlags.RightToLeft : TextFormatFlags.Left);

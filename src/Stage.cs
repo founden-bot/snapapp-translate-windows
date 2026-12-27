@@ -26,34 +26,41 @@ namespace SnapAppWindows
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "QueryFullProcessImageNameW")] private static extern bool NameOf(IntPtr process, uint how, StringBuilder name, ref uint length);
 
         private static readonly DateTime fits = new DateTime(2026, 4, 28);
-        private static Size window, frame; private static Rectangle found; private static IntPtr whose; private static bool old;
+        private static Size window, frame; private static Rectangle found; private static IntPtr whose; private static bool old, sure;
 
         /// <summary>The size of the picture to answer with and where in it the game is; empty when no RetroArch window is there to ask.</summary>
-        /// <param name="look">Whether nothing of an earlier answer lies over the game, so that its edges can be seen.</param>
-        public static bool Find(Canvas game, bool look, out Size all, out Rectangle at)
+        /// <param name="look">Whether this is a new press, so that nothing of an earlier answer lies over the game.</param>
+        /// <param name="moved">The window has just become another one, or another size: nothing is to be laid over it until it has settled.</param>
+        public static bool Find(Canvas game, bool look, out Size all, out Rectangle at, out bool moved)
         {
-            all = Size.Empty; at = Rectangle.Empty; IntPtr hwnd = IntPtr.Zero;
+            all = Size.Empty; at = Rectangle.Empty; moved = false; IntPtr hwnd = IntPtr.Zero;
             EnumWindows((one, _) => { if (IsWindowVisible(one) && !IsIconic(one) && Native.ClassOf(one) == "RetroArch") { hwnd = one; return false; } return true; }, IntPtr.Zero);
             if (hwnd == IntPtr.Zero || !GetClientRect(hwnd, out var r) || r.Width < 100 || r.Height < 80) return false;
-            if (hwnd != whose) { whose = hwnd; old = Built(hwnd) < fits; window = Size.Empty; }
             var size = new Size(r.Width, r.Height); var games = new Size(game.Width, game.Height);
-            if (look || size != window || games != frame)
+            moved = !look && whose != IntPtr.Zero && (hwnd != whose || size != window); if (moved || games != frame) sure = false;
+            if (hwnd != whose) { whose = hwnd; old = Built(hwnd) < fits; }
+            if (!moved && (look || !sure))
             {
-                var corner = Point.Empty; ClientToScreen(hwnd, ref corner);
-                using (var seen = new Canvas(size.Width, size.Height)) { seen.Take(corner); found = Match(Inside(game), games, Inside(seen), size); }
-                window = size; frame = games;
+                var corner = Point.Empty; ClientToScreen(hwnd, ref corner); Rectangle here;
+                using (var seen = new Canvas(size.Width, size.Height)) { seen.Take(corner); here = Match(Inside(game), games, Inside(seen), size); }
+                sure = !look && Math.Abs(here.X - found.X) < 4 && Math.Abs(here.Y - found.Y) < 4 && Math.Abs(here.Right - found.Right) < 4 && Math.Abs(here.Bottom - found.Bottom) < 4; // two looks that agree
+                if (!sure) found = here;
             }
+            window = size; frame = games; if (moved) return true;
             double less = Math.Min(1, 1920.0 / size.Width); Rectangle Less(Rectangle q) => new Rectangle((int)Math.Round(q.X * less), (int)Math.Round(q.Y * less), (int)Math.Round(q.Width * less), (int)Math.Round(q.Height * less));
             at = Less(found); all = Less(new Rectangle(Point.Empty, size)).Size;
             if (!old) { all = at.Size; at.Location = Point.Empty; }
             return true;
         }
 
-        /// <summary>The part of a picture that is not black: what is left without black bars, or a game's own dark edges.</summary>
+        /// <summary>
+        /// The part of a picture that is not black: what is left without black bars, or a game's own dark edges. The thin green line
+        /// that RetroArch draws around its window while an answer shows is no part of the game.
+        /// </summary>
         internal static unsafe Rectangle Inside(Canvas of)
         {
             int w = of.Width, h = of.Height; var columns = new int[w]; var rows = new int[h]; byte* p = (byte*)of.Bits;
-            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++, p += 4) if (p[0] > 28 || p[1] > 28 || p[2] > 28) { columns[x]++; rows[y]++; }
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++, p += 4) if ((p[0] > 28 || p[1] > 28 || p[2] > 28) && !(p[1] > 215 && p[0] < 40 && p[2] < 40 && (x < 6 || y < 6 || x >= w - 6 || y >= h - 6))) { columns[x]++; rows[y]++; }
             int First(int[] all, int least) { for (int i = 0; i < all.Length; i++) if (all[i] > least) return i; return -1; }
             int Last(int[] all, int least) { for (int i = all.Length - 1; i >= 0; i--) if (all[i] > least) return i; return -1; }
             int x0 = First(columns, h / 100), x1 = Last(columns, h / 100), y0 = First(rows, w / 100), y1 = Last(rows, w / 100);

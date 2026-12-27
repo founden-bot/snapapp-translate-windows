@@ -62,7 +62,8 @@ namespace SnapAppWindows
         /// </summary>
         private byte[] Drawn(List<Engine.Block> blocks, Canvas game, bool look, bool anew, string to)
         {
-            if (!Stage.Find(game, look, out var all, out var at)) { all = new Size(game.Width, game.Height); at = new Rectangle(Point.Empty, all); }
+            if (!Stage.Find(game, look, out var all, out var at, out bool moved)) { all = new Size(game.Width, game.Height); at = new Rectangle(Point.Empty, all); }
+            if (moved) { laid = blocks; whole = Size.Empty; return Overlay.Png(new List<Engine.Block>(), new Size(game.Width, game.Height), to); }
             if (all == whole && at == spot) { if (!anew) return null; } else Log.Write($"RetroArch: {all.Width}x{all.Height}, the game at {at.X},{at.Y} {at.Width}x{at.Height}");
             laid = blocks; whole = all; spot = at;
             double x = (double)at.Width / game.Width, y = (double)at.Height / game.Height;
