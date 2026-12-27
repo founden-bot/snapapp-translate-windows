@@ -2,6 +2,12 @@
 
 Translates what your screen shows, where it shows it: a game, a comic, a video, a picture, a program. The translation lies over the original words, in their colours, on one part once or live while it changes. For Windows 10 (1809) or later and Windows 11, on x64 and Arm.
 
+| The game | The same moment, translated |
+|---|---|
+| ![A game in Japanese](docs/game-before.webp) | ![The same picture with an English translation over the Japanese words](docs/game-after.webp) |
+
+The game is an example we drew; the translation is the app's own.
+
 **[Download the newest version](https://github.com/founden-bot/snapapp-translate-windows/releases/latest)** · [About the app](https://snapapp.im/translate-screen-windows)
 
 It reads and translates on your own PC. No key, no account, no service behind it, and once a language is downloaded it works with the network off.

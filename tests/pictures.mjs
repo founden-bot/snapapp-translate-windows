@@ -17,7 +17,7 @@ const scene = async (name, lang) => {
 };
 try {
   say(`        display: ${await hand('display', 1920, 1080)}, 150 %: ${await hand('scale', 2)}`); await wait(3000); await hand('keys', '{ESC}');
-  await start(); const tool = await page(); is(await tool.until(`document.body.dataset.view === 'home'`), 'opens');
+  await scene('game', 'ja'); await start(); const tool = await page(); // its window stands over our own game, not over the test PC's desktop is(await tool.until(`document.body.dataset.view === 'home'`), 'opens');
   const speak = async (from, to) => {
     await tool.run(`for (const [id, code] of [['from', '${from}'], ['to', '${to}']]) { const s = document.getElementById(id); s.value = code; s.dispatchEvent(new Event('change')); }`); await wait(700);
     await tool.run(`const g = document.getElementById('get'); if (!g.hidden) g.click()`); is(await tool.until(`!document.getElementById('pick').hidden && document.getElementById('from').value === '${from}' && document.getElementById('to').value === '${to}'`, 180000), `${from} into ${to}`); await wait(2500);
