@@ -68,6 +68,8 @@ namespace SnapAppWindows
             Is("whose own left third is dark", Stage.Match(new Rectangle(256, 0, 768, 896), new Size(1024, 896), new Rectangle(428, 0, 576, 672), new Size(1240, 672)), new Rectangle(236, 0, 768, 672));
             Is("a message over the bars", Stage.Match(new Rectangle(0, 0, 1024, 896), new Size(1024, 896), new Rectangle(10, 0, 994, 672), new Size(1240, 672)), new Rectangle(172, 0, 896, 672));
             Is("a scene all in the dark", Stage.Match(Rectangle.Empty, new Size(1024, 896), Rectangle.Empty, new Size(1920, 1080)), new Rectangle(240, 0, 1440, 1080));
+            var says = System.Text.Encoding.ASCII.GetBytes("Bold\0[INFO] Built: Nov 20 2025\n"); Is("the day RetroArch was made", Stage.Day(says, says.Length), new DateTime(2025, 11, 20));
+            says = System.Text.Encoding.ASCII.GetBytes("Built: Dec  3 2026\n"); Is("and early in a month", Stage.Day(says, says.Length), new DateTime(2026, 12, 3)); Is("no day", Stage.Day(says, 12), null);
             using (var barred = new Canvas(400, 200)) { using (var pen = Graphics.FromHdc(barred.Dc)) { pen.Clear(Color.Black); pen.FillRectangle(Brushes.SteelBlue, 70, 0, 260, 200); } Is("what is not black", Stage.Inside(barred), new Rectangle(70, 0, 260, 200)); }
             var one = new Engine.Block { At = new Rectangle(40, 40, 200, 40), Tall = 40, Rows = 1, Text = "?", Said = "Start", Back = Color.FromArgb(10, 20, 90), Ink = Color.White };
             using (var file = new MemoryStream(Overlay.Png(new List<Engine.Block> { one }, new Size(400, 200), "en"))) using (var seen = new Bitmap(file))

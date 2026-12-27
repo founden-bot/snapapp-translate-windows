@@ -19,7 +19,8 @@ const ask = (address, picture, heads = {}) => new Promise((done) => {
   q.on('error', (e) => done({ status: 0, error: e.message })); q.end(body);
 });
 // RetroArch's own command for its AI Service key: the test hand's key is up again before RetroArch looks.
-const key = () => new Promise((done) => { const line = createSocket('udp4'); line.send('AI_SERVICE', 55355, '127.0.0.1', () => { line.close(); done(); }); });
+const tellRetro = (what) => new Promise((done) => { const line = createSocket('udp4'); line.send(what, 55355, '127.0.0.1', () => { line.close(); done(); }); });
+const key = () => tellRetro('AI_SERVICE');
 const scene = readFileSync('tests/retro/scene1.png');
 
 try {
@@ -48,15 +49,19 @@ try {
   await wait(900); await shot('retro-2-translated');
   n = last().n; await key(); await wait(1500); await shot('retro-3-again'); say(`        pressed again: ${last().n - n} more asked`); run.kill(); await wait(1500);
 
-  // ---------- the whole screen, with the bars next to the game ----------
-  run = await open({ video_fullscreen: true, video_windowed_fullscreen: true }); await shot('retro-8-full'); n = last().n; await key(); one = await next(n); is(/ship/i.test(all(one)), 'on the whole screen'); await wait(1200); await shot('retro-9-full-translated'); run.kill(); await wait(1500);
-
   // ---------- live ----------
   run = await open({ ai_service_url: 'http://localhost:4404/live' }); n = last().n; await key(); one = await next(n); tell(one); is(/ship/i.test(all(one)), 'live: the first words'); await wait(1500); await shot('retro-4-live');
   n = last().n; writeFileSync(path.join(retro, 'next.txt'), ''); const until = Date.now() + 12000; while (Date.now() < until && !/cave|treasure/i.test(all(last()))) await wait(100); tell(last()); is(/cave|treasure/i.test(all(last())), 'and the next words by themselves'); await wait(1200); await shot('retro-5-live-next');
-  is(last().Left === 10, `a live run is one of the free ones (${last().Left} left)`);
+  is(last().Left === 11, `a live run is one of the free ones (${last().Left} left)`);
   await key(); await wait(1500); n = last().n; rmSync(path.join(retro, 'next.txt')); await wait(3000); await shot('retro-6-off'); is(last().n === n, 'the key ends it: the words changed and nothing was asked');
-  await key(); await wait(1500); await shot('retro-7-cleared'); run.kill();
+  await key(); await wait(1500); await shot('retro-7-cleared'); run.kill(); await wait(1500);
+
+  // ---------- the whole screen, with the bars next to the game, and back to a window while the words stay ----------
+  run = await open({ ai_service_url: 'http://localhost:4404/live', video_fullscreen: true, video_windowed_fullscreen: true }); await shot('retro-8-full'); await key(); await wait(4000); is(/ship/i.test(all(last())), 'on the whole screen'); await shot('retro-9-full-translated');
+  await tellRetro('FULLSCREEN_TOGGLE'); await wait(5000); await shot('retro-10-window-again'); run.kill();
+  const places = [...readFileSync(path.join(home, 'log.txt'), 'utf8').matchAll(/RetroArch: (\d+)x(\d+), the game at (\d+),(\d+) (\d+)x(\d+)/g)].map((m) => m.slice(1).map(Number)); say(`        places: ${JSON.stringify(places)}`);
+  is(places.length >= (process.env.WHOLE === 'no' ? 1 : 3) && places.every(([w, h, x, y, gw, gh]) => Math.abs(gw / gh - 8 / 7) < 0.02 && Math.abs(x * 2 + gw - w) < 5 && Math.abs(y * 2 + gh - h) < 5), 'each time the game was found where it is');
+  is(places.every(([w, , , , gw]) => (process.env.WHOLE === 'no') === (w === gw)), process.env.WHOLE === 'no' ? 'this RetroArch lays the answer over the game' : 'this RetroArch lays the answer over its whole window');
   app.close(); await quit(); is((await ask('http://127.0.0.1:4404/', scene)).status === 0, 'and nobody answers once the app is closed');
 } catch (error) { now.wrong++; say(`WRONG   stopped: ${error.stack}`); await shot('screen-stopped'); }
 const log = path.join(home, 'log.txt'); say(`        log: ${existsSync(log) ? readFileSync(log, 'utf8').trim().replaceAll('\n', '\n        ') : 'nothing'}`);

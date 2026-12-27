@@ -113,15 +113,18 @@ jobs:
         shell: bash
         run: 7z a -bso0 "seen-${{ matrix.test }}.zip" "seen-${{ matrix.test }}" && gh release upload "$TAG" "seen-${{ matrix.test }}.zip" --clobber
   retroarch:
-    # RetroArch itself on x64, with this app as its AI Service.
+    # RetroArch itself on x64, with this app as its AI Service: the one people have, which lays an answer over its whole window,
+    # and the coming one, which lays it over the game.
     needs: build
+    strategy: { fail-fast: false, matrix: { include: [{ which: now, from: stable/1.22.2, whole: 'yes' }, { which: next, from: nightly, whole: 'no' }] } }
+    env: { WHOLE: '${{ matrix.whole }}' }
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
       - shell: bash
         run: |
           gh release download "$TAG" -p kit.zip && 7z x -bso0 kit.zip &
-          curl -sfL -o ra.7z https://buildbot.libretro.com/stable/1.22.2/windows/x86_64/RetroArch.7z && 7z x -bso0 -ora ra.7z & curl -sfL -o lutro.zip https://buildbot.libretro.com/nightly/windows/x86_64/latest/lutro_libretro.dll.zip &
+          curl -sfL -o ra.7z https://buildbot.libretro.com/${{ matrix.from }}/windows/x86_64/RetroArch.7z && 7z x -bso0 -ora ra.7z & curl -sfL -o lutro.zip https://buildbot.libretro.com/nightly/windows/x86_64/latest/lutro_libretro.dll.zip &
           wait; folder=$(dirname "$(find ra -name retroarch.exe | head -1)"); mkdir -p "$folder/cores"; 7z x -bso0 -y -o"$folder/cores" lutro.zip; echo "RETRO=$folder" >> "$GITHUB_ENV"; ls "$folder" | head -40
       - shell: pwsh
         run: |
@@ -132,4 +135,4 @@ jobs:
           exit $p.ExitCode
       - if: always()
         shell: bash
-        run: 7z a -bso0 said-retro.zip said-retro && gh release upload "$TAG" said-retro.zip --clobber
+        run: 7z a -bso0 said-retro-${{ matrix.which }}.zip said-retro && gh release upload "$TAG" said-retro-${{ matrix.which }}.zip --clobber

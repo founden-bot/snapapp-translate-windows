@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -76,14 +77,32 @@ namespace SnapAppWindows
             int wide = Math.Min(all.Width, all.Height * 4 / 3), high = Math.Min(all.Height, all.Width * 3 / 4); return new Rectangle((all.Width - wide) / 2, (all.Height - high) / 2, wide, high);
         }
 
-        /// <summary>When this program was made, as its own file says.</summary>
+        private const string made = "Built: ";
+        /// <summary>The day in the words RetroArch writes into its own log: "Built: Nov 20 2025".</summary>
+        internal static DateTime? Day(byte[] bytes, int length)
+        {
+            for (int at = 0; (at = Array.IndexOf(bytes, (byte)made[0], at, length - at)) >= 0 && at + made.Length + 11 <= length; at++)
+                if (Encoding.ASCII.GetString(bytes, at, made.Length) == made && DateTime.TryParseExact(Encoding.ASCII.GetString(bytes, at + made.Length, 11).Replace("  ", " "), "MMM d yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)) return day;
+            return null;
+        }
+
+        /// <summary>When this RetroArch was made, as its own file says.</summary>
         private static DateTime Built(IntPtr hwnd)
         {
             try
             {
                 GetWindowThreadProcessId(hwnd, out uint id); var process = OpenProcess(0x1000, false, id); if (process == IntPtr.Zero) return DateTime.MinValue;
                 var name = new StringBuilder(1024); uint length = 1024; bool named = NameOf(process, 0, name, ref length); CloseHandle(process); if (!named) return DateTime.MinValue;
-                using (var file = new BinaryReader(new FileStream(name.ToString(), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))) { file.BaseStream.Position = 0x3C; int at = file.ReadInt32(); file.BaseStream.Position = at + 8; var made = new DateTime(1970, 1, 1).AddSeconds(file.ReadUInt32()); Log.Write("RetroArch made " + made.ToString("yyyy-MM-dd")); return made; }
+                using (var file = new FileStream(name.ToString(), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    var part = new byte[1 << 20]; int have = 0, read;
+                    while ((read = file.Read(part, have, part.Length - have)) > 0)
+                    {
+                        have += read; var day = Day(part, have); if (day != null) { Log.Write("RetroArch made " + day.Value.ToString("yyyy-MM-dd")); return day.Value; }
+                        int keep = Math.Min(have, made.Length + 11); Buffer.BlockCopy(part, have - keep, part, 0, keep); have = keep;
+                    }
+                }
+                Log.Write("RetroArch made on a day it does not say"); return DateTime.MinValue;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { return DateTime.MinValue; }
         }

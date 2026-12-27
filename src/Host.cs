@@ -46,7 +46,7 @@ namespace SnapAppWindows
         }
 
         // ---------- RetroArch ----------
-        private Service service; private readonly SemaphoreSlim turn = new SemaphoreSlim(1); private DateTime asked, began; private Canvas seen; private Service.Reply shown; private bool counted;
+        private Service service; private readonly SemaphoreSlim turn = new SemaphoreSlim(1); private DateTime asked, began; private Canvas seen; private Service.Reply shown; private bool counted; private List<Engine.Block> laid; private Rectangle spot; private Size whole;
         /// <summary>Whether RetroArch's address is another program's.</summary>
         public bool Deaf { get; private set; }
         public void Serve(bool on)
@@ -56,10 +56,15 @@ namespace SnapAppWindows
             if (!service.Up) { service.Dispose(); service = null; Deaf = true; }
         }
 
-        /// <summary>The answer as large as RetroArch shows it, so that its letters are sharp, and where the game stands in its window.</summary>
-        private static byte[] Drawn(List<Engine.Block> blocks, Canvas game, bool look, string to)
+        /// <summary>
+        /// The answer as large as RetroArch shows it, so that its letters are sharp, and where the game stands in its window.
+        /// Null when it was drawn so before and the window is as it was.
+        /// </summary>
+        private byte[] Drawn(List<Engine.Block> blocks, Canvas game, bool look, bool anew, string to)
         {
-            if (!Stage.Find(game, look, out var all, out var at)) return Overlay.Png(blocks, new Size(game.Width, game.Height), to);
+            if (!Stage.Find(game, look, out var all, out var at)) { all = new Size(game.Width, game.Height); at = new Rectangle(Point.Empty, all); }
+            if (all == whole && at == spot) { if (!anew) return null; } else Log.Write($"RetroArch: {all.Width}x{all.Height}, the game at {at.X},{at.Y} {at.Width}x{at.Height}");
+            laid = blocks; whole = all; spot = at;
             double x = (double)at.Width / game.Width, y = (double)at.Height / game.Height;
             return Overlay.Png(blocks.Select(b => new Engine.Block { At = new Rectangle(at.X + (int)Math.Round(b.At.X * x), at.Y + (int)Math.Round(b.At.Y * y), (int)Math.Round(b.At.Width * x), (int)Math.Round(b.At.Height * y)), Tall = b.Tall * y, Rows = b.Rows, Upright = b.Upright, Text = b.Text, Said = b.Said, Back = b.Back, Ink = b.Ink }).ToList(), all, to);
         }
@@ -83,12 +88,16 @@ namespace SnapAppWindows
                     if (answer.Kind != "said") { engine?.Close(); return Sorry(Words.Get("failed")); }
                     if (ask.Live && !answer.Pro && now - began > TimeSpan.FromMinutes(Free("liveMinutes"))) return Sorry(Words.Get("liveEnded", Free("liveMinutes")) + ". " + Words.Get("retroPro"));
                     if (answer.Blocks.Count == 0 && !ask.Live) return Sorry("No text found."); // RetroArch knows these words
-                    shown = new Service.Reply { Goes = ask.Live, Image = ask.Image ? Drawn(answer.Blocks, picture, !goes, to) : null, Text = ask.Text ? string.Join("\n", answer.Blocks.Select(b => b.Said)) : null };
+                    shown = new Service.Reply { Goes = ask.Live, Image = ask.Image ? Drawn(answer.Blocks, picture, !goes, true, to) : null, Text = ask.Text ? string.Join("\n", answer.Blocks.Select(b => b.Said)) : null };
                     if (seen == null || seen.Width != picture.Width || seen.Height != picture.Height) { seen?.Dispose(); seen = new Canvas(picture.Width, picture.Height); }
                     seen.From(picture, new Rectangle(0, 0, picture.Width, picture.Height));
                 }
-                else await Task.Delay(250); // RetroArch asks again at once: nothing new to say, so let the game have the processor
-                asked = DateTime.UtcNow; return shown;
+                else
+                {
+                    if (ask.Image && laid != null) { var moved = Drawn(laid, picture, false, false, to); if (moved != null) shown = new Service.Reply { Goes = true, Image = moved, Text = shown.Text }; }
+                    await Task.Delay(250); // RetroArch asks again at once: nothing new to say, so let the game have the processor
+                }
+                asked = ask.Live ? DateTime.UtcNow : DateTime.MinValue; return shown;
             }
         }
 
