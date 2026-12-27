@@ -108,11 +108,25 @@ namespace SnapAppWindows
         }
 
         /// <summary>The same translation as a picture that is clear wherever there is no text, for a program that lays it over its own.</summary>
-        internal static byte[] Png(List<Engine.Block> blocks, Size all, string to)
+        internal static byte[] Png(List<Engine.Block> blocks, Size all, string to) => Clear(all, pen => Paint(pen, Lay(blocks, all, Family(to), to == "ar"), Family(to), to == "ar"));
+
+        /// <summary>One sentence of the app's own as such a picture, at the head of the game: RetroArch shows no message a service sends, only its picture.</summary>
+        internal static byte[] Note(string words, Size all, Rectangle at) => Clear(all, pen =>
+        {
+            pen.Clear(nothing); pen.SmoothingMode = SmoothingMode.None; float size = Math.Max(11, at.Height * 0.042f); int pad = (int)(size * 0.8);
+            using (var font = new Font("Segoe UI", size, GraphicsUnit.Pixel))
+            {
+                var how = Plain | TextFormatFlags.WordBreak | TextFormatFlags.HorizontalCenter; var need = TextRenderer.MeasureText(pen, words, font, new Size((int)(at.Width * 0.9) - 2 * pad, int.MaxValue), how);
+                var box = new Rectangle(at.X + (at.Width - need.Width) / 2 - pad, at.Y + (int)size, need.Width + 2 * pad, need.Height + pad); Color back = Color.FromArgb(18, 24, 38);
+                Look.Fill(pen, box, size * 0.5f, back); TextRenderer.DrawText(pen, words, font, Rectangle.Inflate(box, -pad, -pad / 2), Color.White, back, how);
+            }
+        });
+
+        private static byte[] Clear(Size all, Action<Graphics> paint)
         {
             using (var picture = new Bitmap(all.Width, all.Height, PixelFormat.Format32bppRgb))
             {
-                using (var pen = Graphics.FromImage(picture)) Paint(pen, Lay(blocks, all, Family(to), to == "ar"), Family(to), to == "ar");
+                using (var pen = Graphics.FromImage(picture)) paint(pen);
                 var bits = picture.LockBits(new Rectangle(Point.Empty, all), ImageLockMode.ReadWrite, PixelFormat.Format32bppRgb); var points = new int[all.Width * all.Height];
                 Marshal.Copy(bits.Scan0, points, 0, points.Length); int clear = nothing.ToArgb() & 0xFFFFFF;
                 for (int i = 0; i < points.Length; i++) { int c = points[i] & 0xFFFFFF; points[i] = c == clear ? 0 : c | unchecked((int)0xFF000000); }

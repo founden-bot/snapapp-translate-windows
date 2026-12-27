@@ -33,14 +33,15 @@ try {
   is((await ask('http://127.0.0.1:4404/?output=image,png', scene)).status === 0, 'nobody answers while the switch is off');
   await app.run(`document.getElementById('retroarch').click()`); await wait(700);
   is(await app.run(`return !document.getElementById('retro-how').hidden && document.getElementById('retro-how').textContent.includes('http://localhost:4404')`), `the switch says how: ${await app.run(`return document.getElementById('retro-how').textContent`)}`); await app.shot('page-1-switch');
-  let one = await ask('http://localhost:4404/?output=image,png', scene); is(/download this language/.test(one.error ?? ''), `without the language: ${one.error}`);
+  let one = await ask('http://localhost:4404/?output=image,png', scene); is(/download this language/.test(one.error ?? '') && Boolean(one.image), `without the language, as a picture: ${one.error}`); if (one.image) writeFileSync(path.join(said, 'answer-language.png'), Buffer.from(one.image, 'base64'));
   await app.run(`document.getElementById('get').click()`); is(await app.until(`!document.getElementById('pick').hidden`, 120000), 'the language is there');
 
   // ---------- as RetroArch asks ----------
   let began = Date.now(); one = await ask('http://localhost:4404/?output=image,png', scene); tell(last());
   is(Boolean(one.image) && /ship/i.test(all(last())) && /inn/i.test(all(last())), `a picture comes back ${Date.now() - began} ms after it was asked`); if (one.image) writeFileSync(path.join(said, 'answer.png'), Buffer.from(one.image, 'base64'));
   one = await ask('http://[::1]:4404/?source_lang=jp&target_lang=en&output=text', scene); is(/ship/i.test(one.text ?? '') && !one.image, `as text: ${JSON.stringify(one.text)}`);
-  one = await ask('http://localhost:4404/?output=sound,wav', scene); is(/Image Mode/.test(one.error ?? ''), `speech: ${one.error}`);
+  one = await ask('http://localhost:4404/?output=sound,wav', scene); is(/Image Mode/.test(one.error ?? '') && Boolean(one.image), `speech, as a picture: ${one.error}`);
+  one = await ask('http://localhost:4404/?output=image,png', readFileSync('tests/retro/empty.png')); is(one.error === 'No text found.' && Boolean(one.image), `no words there, as a picture: ${one.error}`); if (one.image) writeFileSync(path.join(said, 'answer-nothing.png'), Buffer.from(one.image, 'base64'));
   one = await ask('http://localhost:4404/?target_lang=ru&output=image', scene); is(/download this language/.test(one.error ?? ''), `another language: ${one.error}`);
   is((await ask('http://localhost:4404/?output=image', scene, { Origin: 'https://example.com' })).status === 403, 'a web page is refused');
   is(last().Left === 13, `two free ones are used (${last().Left} left)`);
@@ -63,7 +64,11 @@ try {
 
   // ---------- the whole screen, with the bars next to the game, and back to a window while the words stay ----------
   run = await open({ ai_service_url: 'http://localhost:4404/live', video_fullscreen: true, video_windowed_fullscreen: true }); await shot('retro-8-full'); await key(); await wait(4000); is(/ship/i.test(all(last())), 'on the whole screen'); await shot('retro-9-full-translated'); place('on the whole screen');
-  await tellRetro('FULLSCREEN_TOGGLE'); await wait(5000); await shot('retro-10-window-again'); place('in a window again, while the same words stay'); run.kill();
+  await tellRetro('FULLSCREEN_TOGGLE'); await wait(5000); await shot('retro-10-window-again'); place('in a window again, while the same words stay'); run.kill(); await wait(1500);
+
+  // ---------- when the free ones are used up ----------
+  for (let i = 0; i < 20 && last().Left > 0; i++) await ask('http://localhost:4404/?output=image,png', scene);
+  run = await open(); await key(); await wait(2500); is(last().Kind === 'locked', `the free ones are used up: ${last().Kind}`); await shot('retro-11-used-up'); run.kill();
   app.close(); await quit(); is((await ask('http://127.0.0.1:4404/', scene)).status === 0, 'and nobody answers once the app is closed');
 } catch (error) { now.wrong++; say(`WRONG   stopped: ${error.stack}`); await shot('screen-stopped'); }
 const log = path.join(home, 'log.txt'); say(`        log: ${existsSync(log) ? readFileSync(log, 'utf8').trim().replaceAll('\n', '\n        ') : 'nothing'}`);

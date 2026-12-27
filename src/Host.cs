@@ -73,14 +73,19 @@ namespace SnapAppWindows
         /// <summary>One picture of a game from RetroArch. Pressed once is one translation; its live runs count and end as this app's own do.</summary>
         private async Task<Service.Reply> Answer(Service.Ask ask)
         {
-            Service.Reply Sorry(string why) { asked = DateTime.MinValue; return new Service.Reply { Error = why }; }
-            string from = ask.From ?? Settings.From, to = ask.To ?? Settings.To; if (from == to && ask.To == null) to = Settings.To == from ? "en" : Settings.To;
-            if (!Languages.From.Contains(from) || !Languages.To.Contains(to) || from == to || Languages.Missing(from, to).Count > 0) return Sorry(Words.Get("retroLanguage"));
-            if (!ask.Image && !ask.Text) return Sorry(Words.Get("retroMode"));
             var now = DateTime.UtcNow; bool goes = ask.Live && now - asked < TimeSpan.FromSeconds(12); if (!goes) { began = now; counted = false; }
             using (var picture = new Canvas(ask.Picture.Width, ask.Picture.Height))
             {
                 using (var pen = Graphics.FromHdc(picture.Dc)) pen.DrawImageUnscaled(ask.Picture, 0, 0);
+                // RetroArch keeps an error to itself, and lays a picture over the game in every one of its modes.
+                Service.Reply Sorry(string why, string error = null)
+                {
+                    asked = DateTime.MinValue; laid = null; whole = Size.Empty; bool there = Stage.Find(picture, !goes, out var all, out var at, out _); if (!there) { all = new Size(picture.Width, picture.Height); at = new Rectangle(Point.Empty, all); }
+                    return new Service.Reply { Error = error ?? why, Image = ask.Image || !ask.Text ? Overlay.Note(why, all, at) : null, Text = ask.Text ? why : null };
+                }
+                string from = ask.From ?? Settings.From, to = ask.To ?? Settings.To; if (from == to && ask.To == null) to = Settings.To == from ? "en" : Settings.To;
+                if (!Languages.From.Contains(from) || !Languages.To.Contains(to) || from == to || Languages.Missing(from, to).Count > 0) return Sorry(Words.Get("retroLanguage"));
+                if (!ask.Image && !ask.Text) return Sorry(Words.Get("retroMode"));
                 bool same = goes && seen != null && shown != null && seen.Width == picture.Width && seen.Height == picture.Height && Watch.Differs(picture, seen) < 0.0015;
                 if (!same)
                 {
@@ -88,7 +93,7 @@ namespace SnapAppWindows
                     if (answer.Kind == "locked") return Sorry(Words.Get("locked", Free("translations")) + ". " + Words.Get("retroPro"));
                     if (answer.Kind != "said") { engine?.Close(); return Sorry(Words.Get("failed")); }
                     if (ask.Live && !answer.Pro && now - began > TimeSpan.FromMinutes(Free("liveMinutes"))) return Sorry(Words.Get("liveEnded", Free("liveMinutes")) + ". " + Words.Get("retroPro"));
-                    if (answer.Blocks.Count == 0 && !ask.Live) return Sorry("No text found."); // RetroArch knows these words
+                    if (answer.Blocks.Count == 0 && !ask.Live) return Sorry(Words.Get("noText"), "No text found."); // RetroArch knows these words
                     shown = new Service.Reply { Goes = ask.Live, Image = ask.Image ? Drawn(answer.Blocks, picture, !goes, true, to) : null, Text = ask.Text ? string.Join("\n", answer.Blocks.Select(b => b.Said)) : null };
                     if (seen == null || seen.Width != picture.Width || seen.Height != picture.Height) { seen?.Dispose(); seen = new Canvas(picture.Width, picture.Height); }
                     seen.From(picture, new Rectangle(0, 0, picture.Width, picture.Height));

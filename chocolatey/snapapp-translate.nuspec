@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>snapapp-translate</id>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <packageSourceUrl>https://github.com/founden-bot/snapapp-translate-windows/tree/main/chocolatey</packageSourceUrl>
     <owners>snapapp</owners>
     <title>SnapApp Translate</title>
@@ -33,7 +33,7 @@ Press Alt+Shift+T in any program or game and drag over the words, or click a win
 - A game has to run in a window or a borderless window; nothing can be shown over exclusive full screen.
 - The first 15 translations are free, live ones of up to five minutes included. After that it needs SnapApp Pro, a paid upgrade.
 ]]></description>
-    <releaseNotes>https://github.com/founden-bot/snapapp-translate-windows/releases/tag/v1.0.0</releaseNotes>
+    <releaseNotes>https://github.com/founden-bot/snapapp-translate-windows/releases/tag/v1.1.0</releaseNotes>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />
