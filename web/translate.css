@@ -26,6 +26,7 @@ h2 { margin: 0 0 6px; font-size: 15px; }
 .line input:checked::before { translate: 16px 0; }
 :is(select, input):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .warn, .state.warn { color: var(--red); }
+#retro-how { margin: 2px 0 0; font-size: 13px; }
 main > .quiet { margin: 14px 0 0; font-size: 13px; }
 section + .quiet { margin-top: 24px; }
 .quiet a { color: inherit; }

@@ -29,6 +29,9 @@ namespace SnapAppWindows
         public static string To { get { var has = Json.Text(Kept, "to"); return Languages.To.Contains(has) ? has : Languages.Mine(Culture, Languages.To); } set => Keep("to", value); }
         public static string From { get { var has = Json.Text(Kept, "from"); return Languages.From.Contains(has) ? has : To == "en" ? "ja" : "en"; } set => Keep("from", value); }
 
+        /// <summary>Whether RetroArch's translate key works with this app (Service.cs).</summary>
+        public static bool ForRetroArch { get => Kept.TryGetValue("retroarch", out var on) && Equals(on, true); set => Keep("retroarch", value); }
+
         public static bool StartsWithWindows
         {
             get { using (var key = Registry.CurrentUser.OpenSubKey(Run)) return key?.GetValue(App.Name) != null; }

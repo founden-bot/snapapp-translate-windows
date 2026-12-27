@@ -4,8 +4,10 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Timer = System.Windows.Forms.Timer;
 
 namespace SnapAppWindows
 {
@@ -39,7 +41,46 @@ namespace SnapAppWindows
             icon = new NotifyIcon { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath), Text = Words.Get("appShort"), ContextMenuStrip = menu, Visible = true };
             icon.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Pick(); };
             update = Updater.Look(); daily.Tick += (s, e) => Renew(); daily.Start();
+            if (Settings.ForRetroArch) Serve(true);
             if (!quiet) Open();
+        }
+
+        // ---------- RetroArch ----------
+        private Service service; private readonly SemaphoreSlim turn = new SemaphoreSlim(1); private DateTime asked, began; private Canvas seen; private Service.Reply shown; private bool counted;
+        /// <summary>Whether RetroArch's address is another program's.</summary>
+        public bool Deaf { get; private set; }
+        public void Serve(bool on)
+        {
+            Settings.ForRetroArch = on; service?.Dispose(); service = null; Deaf = false; if (!on) return;
+            service = new Service(ask => { var done = new TaskCompletionSource<Service.Reply>(); Post(async () => { await turn.WaitAsync(); try { done.TrySetResult(await Answer(ask)); } catch (Exception e) { done.TrySetException(e); } finally { turn.Release(); } }); return done.Task; });
+            if (!service.Up) { service.Dispose(); service = null; Deaf = true; }
+        }
+
+        /// <summary>One picture of a game from RetroArch. Pressed once is one translation; its live runs count and end as this app's own do.</summary>
+        private async Task<Service.Reply> Answer(Service.Ask ask)
+        {
+            Service.Reply Sorry(string why) { asked = DateTime.MinValue; return new Service.Reply { Error = why }; }
+            string from = ask.From ?? Settings.From, to = ask.To ?? Settings.To; if (from == to && ask.To == null) to = Settings.To == from ? "en" : Settings.To;
+            if (!Languages.From.Contains(from) || !Languages.To.Contains(to) || from == to || Languages.Missing(from, to).Count > 0) return Sorry(Words.Get("retroLanguage"));
+            if (!ask.Image && !ask.Text) return Sorry(Words.Get("retroMode"));
+            var now = DateTime.UtcNow; bool goes = ask.Live && now - asked < TimeSpan.FromSeconds(12); if (!goes) { began = now; counted = false; }
+            using (var picture = new Canvas(ask.Picture.Width, ask.Picture.Height))
+            {
+                using (var pen = Graphics.FromHdc(picture.Dc)) pen.DrawImageUnscaled(ask.Picture, 0, 0);
+                bool same = goes && seen != null && shown != null && seen.Width == picture.Width && seen.Height == picture.Height && Watch.Differs(picture, seen) < 0.0015;
+                if (!same)
+                {
+                    var answer = await Reader().Read(picture, from, to, !counted, ask.Live); Told(answer, ask.Live); counted |= answer.Blocks.Count > 0;
+                    if (answer.Kind == "locked") return Sorry(Words.Get("locked", Free("translations")) + ". " + Words.Get("retroPro"));
+                    if (answer.Kind != "said") { engine?.Close(); return Sorry(Words.Get("failed")); }
+                    if (ask.Live && !answer.Pro && now - began > TimeSpan.FromMinutes(Free("liveMinutes"))) return Sorry(Words.Get("liveEnded", Free("liveMinutes")) + ". " + Words.Get("retroPro"));
+                    if (answer.Blocks.Count == 0 && !ask.Live) return Sorry("No text found."); // RetroArch knows these words
+                    shown = new Service.Reply { Goes = ask.Live, Image = ask.Image ? Overlay.Png(answer.Blocks, ask.Picture.Size, to) : null, Text = ask.Text ? string.Join("\n", answer.Blocks.Select(b => b.Said)) : null };
+                    if (seen == null || seen.Width != picture.Width || seen.Height != picture.Height) { seen?.Dispose(); seen = new Canvas(picture.Width, picture.Height); }
+                    seen.From(picture, new Rectangle(0, 0, picture.Width, picture.Height));
+                }
+                asked = DateTime.UtcNow; return shown;
+            }
         }
 
         public void Post(Action what) { try { home.BeginInvoke(what); } catch (InvalidOperationException) { } }
@@ -240,7 +281,7 @@ namespace SnapAppWindows
             if (++minutes % 180 == 0 && update.IsCompleted) update = Updater.Look();
         }
 
-        public void Quit() { icon.Visible = false; End(); picker?.Close(); engine?.Close(); window?.Close(); ExitThread(); }
+        public void Quit() { icon.Visible = false; service?.Dispose(); End(); picker?.Close(); engine?.Close(); window?.Close(); ExitThread(); }
         public Task<string> Update => update;
         protected override void Dispose(bool all) { if (all) { keys.Dispose(); icon.Dispose(); daily.Dispose(); home.Dispose(); } base.Dispose(all); }
 

@@ -28,7 +28,7 @@ namespace SnapAppWindows
             foreach (var from in Languages.From) foreach (var to in Languages.To) if (from != to) Is(from + " to " + to + " has its packs", Languages.Bytes(Languages.For(from, to)) > 5_000_000, true);
             foreach (var (culture, want) in new[] { ("de-AT", "de"), ("pt-BR", "pt"), ("zh-Hant-TW", "zh-Hant"), ("zh-CN", "zh-Hans"), ("ja-JP", "ja"), ("he-IL", "en") }) Is("into the language of " + culture, Languages.Mine(CultureInfo.GetCultureInfo(culture), Languages.To), want);
 
-            Lays(Is);
+            Lays(Is); Serves(Is);
             using (var a = new Canvas(300, 90)) using (var b = new Canvas(300, 90))
             {
                 using (var pen = Graphics.FromHdc(a.Dc)) pen.Clear(Color.Navy); b.From(a, new Rectangle(0, 0, 300, 90));
@@ -53,6 +53,23 @@ namespace SnapAppWindows
             report.Insert(0, passed + " of " + (passed + failed) + " rules passed" + Environment.NewLine);
             File.WriteAllText(file, report.ToString());
             return failed == 0 ? 0 : 1;
+        }
+
+        /// <summary>What RetroArch asks and gets: its address, its names of languages, and a picture that is clear where nothing is written.</summary>
+        private static void Serves(Action<string, object, object> Is)
+        {
+            var asked = Service.Request.First("POST /live?source_lang=jp&target_lang=en&output=image,png HTTP/1.1\r\nHost: localhost:4404\r\nContent-Length: 5");
+            Is("RetroArch's request", asked.Method + asked.Path + Service.Language(asked.Asked("source_lang")) + asked.Asked("target_lang") + asked.Asked("output") + asked.Ours, "POST/livejaenimage,pngTrue");
+            Is("a page's request is refused", Service.Request.First("POST / HTTP/1.1\r\nHost: localhost:4404\r\nOrigin: https://example.com").Ours, false);
+            Is("and one to another name of this PC", Service.Request.First("POST / HTTP/1.1\r\nHost: example.com:4404").Ours, false);
+            Is("an open language", Service.Language(Service.Request.First("POST /?output=image HTTP/1.1").Asked("source_lang")), null);
+            foreach (var (wide, times) in new[] { (160, 5), (256, 4), (320, 3), (640, 2), (1280, 1), (1920, 1) }) Is("a picture " + wide + " wide", Service.Times(new Size(wide, 100)), times);
+            var one = new Engine.Block { At = new Rectangle(40, 40, 200, 40), Tall = 40, Rows = 1, Text = "?", Said = "Start", Back = Color.FromArgb(10, 20, 90), Ink = Color.White };
+            using (var file = new MemoryStream(Overlay.Png(new List<Engine.Block> { one }, new Size(400, 200), "en"))) using (var seen = new Bitmap(file))
+            {
+                Is("clear where nothing is written", seen.GetPixel(390, 190).A, (byte)0); Is("the words stand on the picture's own colour", seen.GetPixel(230, 60).ToArgb(), one.Back.ToArgb());
+                int white = 0; for (int x = 40; x < 240; x++) for (int y = 40; y < 80; y++) if (seen.GetPixel(x, y).GetBrightness() > 0.9 && seen.GetPixel(x, y).A == 255) white++; Is("and can be read", white > 100, true);
+            }
         }
 
         /// <summary>Where translations go: in their own place, on to the right where there is room, smaller or over more rows where there is not, and never out of the part.</summary>

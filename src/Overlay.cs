@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace SnapAppWindows
@@ -86,9 +89,11 @@ namespace SnapAppWindows
         }
         private static Color Not(Color c) => c.ToArgb() == nothing.ToArgb() ? Color.FromArgb(3, 3, 3) : c;
 
-        protected override void OnPaint(PaintEventArgs e)
+        protected override void OnPaint(PaintEventArgs e) => Paint(e.Graphics, pieces, family, leftward);
+
+        private static void Paint(Graphics pen, List<Piece> pieces, string family, bool leftward)
         {
-            var pen = e.Graphics; pen.Clear(nothing); pen.SmoothingMode = SmoothingMode.None;
+            pen.Clear(nothing); pen.SmoothingMode = SmoothingMode.None;
             foreach (var p in pieces)
             {
                 int pad = Math.Max(2, (int)(p.Size * 0.14));
@@ -98,6 +103,24 @@ namespace SnapAppWindows
                     var how = Plain | TextFormatFlags.WordBreak | (p.Middle ? TextFormatFlags.HorizontalCenter : leftward ? TextFormatFlags.Right | TextFormatFlags.RightToLeft : TextFormatFlags.Left);
                     var inner = Rectangle.Inflate(p.Box, -pad, 0); int high = TextRenderer.MeasureText(pen, p.Text, font, new Size(inner.Width, int.MaxValue), how).Height;
                     TextRenderer.DrawText(pen, p.Text, font, new Rectangle(inner.X, inner.Y + Math.Max(0, (inner.Height - high) / 2), inner.Width + pad, high + 2), p.Ink, p.Back, how);
+                }
+            }
+        }
+
+        /// <summary>The same translation as a picture that is clear wherever there is no text, for a program that lays it over its own.</summary>
+        internal static byte[] Png(List<Engine.Block> blocks, Size all, string to)
+        {
+            using (var picture = new Bitmap(all.Width, all.Height, PixelFormat.Format32bppRgb))
+            {
+                using (var pen = Graphics.FromImage(picture)) Paint(pen, Lay(blocks, all, Family(to), to == "ar"), Family(to), to == "ar");
+                var bits = picture.LockBits(new Rectangle(Point.Empty, all), ImageLockMode.ReadWrite, PixelFormat.Format32bppRgb); var points = new int[all.Width * all.Height];
+                Marshal.Copy(bits.Scan0, points, 0, points.Length); int clear = nothing.ToArgb() & 0xFFFFFF;
+                for (int i = 0; i < points.Length; i++) { int c = points[i] & 0xFFFFFF; points[i] = c == clear ? 0 : c | unchecked((int)0xFF000000); }
+                picture.UnlockBits(bits);
+                using (var seen = new Bitmap(all.Width, all.Height, PixelFormat.Format32bppArgb)) using (var file = new MemoryStream())
+                {
+                    bits = seen.LockBits(new Rectangle(Point.Empty, all), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb); Marshal.Copy(points, 0, bits.Scan0, points.Length); seen.UnlockBits(bits);
+                    seen.Save(file, ImageFormat.Png); return file.ToArray();
                 }
             }
         }

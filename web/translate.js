@@ -75,6 +75,10 @@ function home(data) {
   $('taken').hidden = !data.taken;
   $('start').checked = data.start;
   $('start-line').hidden = !data.startShown;
+  $('retroarch').checked = data.retroarch;
+  $('retro-how').hidden = !data.retroarch && !data.deaf;
+  $('retro-how').textContent = t(data.deaf ? 'retroTaken' : 'retroHow', data.address);
+  $('retro-how').classList.toggle('warn', data.deaf);
   document.body.dataset.view = 'home';
 }
 const chosen = (from, to) => host.postMessage({ t: 'languages', from, to });
@@ -83,6 +87,7 @@ $('swap').onclick = () => { if (now.froms.includes(now.to)) chosen(now.to, now.f
 $('get').onclick = () => host.postMessage({ t: 'get' });
 $('pick').onclick = () => host.postMessage({ t: 'pick' });
 $('keys').onchange = ({ target }) => host.postMessage({ t: 'keys', id: target.value });
+$('retroarch').onchange = ({ target }) => host.postMessage({ t: 'retroarch', on: target.checked });
 $('start').onchange = ({ target }) => host.postMessage({ t: 'start', on: target.checked });
 
 let toastTimer;

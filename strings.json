@@ -44,7 +44,13 @@
   "locked": "Your $1 free translations are used up",
   "failed": "That did not work. Try once more.",
   "open": "Open SnapApp Translate",
-  "quit": "Quit"
+  "quit": "Quit",
+  "retroarch": "RetroArch: its AI Service key translates the game",
+  "retroHow": "In RetroArch, turn on AI Service in the settings and give AI Service a key under Hotkeys. Its address is $1, which RetroArch uses by itself.",
+  "retroTaken": "Another program on this PC uses $1. Close it and turn this on again.",
+  "retroLanguage": "Open SnapApp Translate and download this language first",
+  "retroMode": "Choose Image Mode in RetroArch's AI Service settings",
+  "retroPro": "SnapApp Pro takes the limit away: open SnapApp Translate"
  },
  "ja": {
   "appShort": "SnapApp Translate",
@@ -90,7 +96,13 @@
   "locked": "無料の翻訳 $1 回を使い切りました",
   "failed": "うまくいきませんでした。もう一度お試しください。",
   "open": "SnapApp Translate を開く",
-  "quit": "終了"
+  "quit": "終了",
+  "retroarch": "RetroArch：AI Serviceキーでゲームを翻訳",
+  "retroHow": "RetroArchの設定でAI Serviceをオンにし、ホットキーでAI Serviceにキーを割り当ててください。アドレスは$1で、RetroArchの初期設定と同じです。",
+  "retroTaken": "このPCの別のプログラムが$1を使っています。そのプログラムを閉じてから、もう一度オンにしてください。",
+  "retroLanguage": "先にSnapApp Translateを開いて、この言語をダウンロードしてください",
+  "retroMode": "RetroArchのAI Serviceの設定で、画像モード（Image Mode）を選んでください",
+  "retroPro": "SnapApp Proで制限がなくなります。SnapApp Translateを開いてください"
  },
  "ru": {
   "appShort": "SnapApp Translate",
@@ -136,7 +148,13 @@
   "locked": "Бесплатные переводы закончились ($1)",
   "failed": "Не получилось. Попробуйте ещё раз.",
   "open": "Открыть SnapApp Translate",
-  "quit": "Выйти"
+  "quit": "Выйти",
+  "retroarch": "RetroArch: клавиша AI Service переводит игру",
+  "retroHow": "Включите AI Service в настройках RetroArch и назначьте ему клавишу в разделе горячих клавиш. Адрес $1, RetroArch использует его сам.",
+  "retroTaken": "Адрес $1 занят другой программой на этом компьютере. Закройте её и включите снова.",
+  "retroLanguage": "Сначала откройте SnapApp Translate и загрузите этот язык",
+  "retroMode": "Выберите режим изображения (Image Mode) в настройках AI Service в RetroArch",
+  "retroPro": "SnapApp Pro снимает ограничение: откройте SnapApp Translate"
  },
  "zh_CN": {
   "appShort": "SnapApp Translate",
@@ -182,7 +200,13 @@
   "locked": "$1 次免费翻译已用完",
   "failed": "没有成功，请再试一次。",
   "open": "打开 SnapApp Translate",
-  "quit": "退出"
+  "quit": "退出",
+  "retroarch": "RetroArch：按 AI Service 键翻译游戏",
+  "retroHow": "在 RetroArch 的设置里打开 AI Service，并在热键里给 AI Service 指定一个按键。地址是 $1，RetroArch 默认就用它。",
+  "retroTaken": "这台电脑上有另一个程序在用 $1。请关闭它，再重新打开此开关。",
+  "retroLanguage": "请先打开 SnapApp Translate 下载这种语言",
+  "retroMode": "请在 RetroArch 的 AI Service 设置里选择图像模式（Image Mode）",
+  "retroPro": "SnapApp Pro 没有次数限制：请打开 SnapApp Translate"
  },
  "zh_TW": {
   "appShort": "SnapApp Translate",
@@ -228,7 +252,13 @@
   "locked": "$1 次免費翻譯已用完",
   "failed": "沒有成功，請再試一次。",
   "open": "開啟 SnapApp Translate",
-  "quit": "結束"
+  "quit": "結束",
+  "retroarch": "RetroArch：按 AI Service 鍵翻譯遊戲",
+  "retroHow": "在 RetroArch 的設定裡打開 AI Service，並在快速鍵裡替 AI Service 指定一個按鍵。網址是 $1，RetroArch 預設就用它。",
+  "retroTaken": "這台電腦上有另一個程式正在使用 $1。請關閉它，再重新打開這個開關。",
+  "retroLanguage": "請先打開 SnapApp Translate 下載這個語言",
+  "retroMode": "請在 RetroArch 的 AI Service 設定裡選擇圖片模式（Image Mode）",
+  "retroPro": "SnapApp Pro 沒有次數限制：請打開 SnapApp Translate"
  },
  "ko": {
   "appShort": "SnapApp Translate",
@@ -274,7 +304,13 @@
   "locked": "무료 번역 $1회를 모두 사용했습니다",
   "failed": "제대로 되지 않았습니다. 다시 시도하세요.",
   "open": "SnapApp Translate 열기",
-  "quit": "종료"
+  "quit": "종료",
+  "retroarch": "RetroArch: AI Service 키로 게임을 번역",
+  "retroHow": "RetroArch 설정에서 AI Service를 켜고, 단축키에서 AI Service에 키를 지정하세요. 주소는 $1이며 RetroArch가 기본으로 사용합니다.",
+  "retroTaken": "이 PC의 다른 프로그램이 $1을 사용하고 있습니다. 그 프로그램을 닫고 다시 켜세요.",
+  "retroLanguage": "먼저 SnapApp Translate를 열어 이 언어를 다운로드하세요",
+  "retroMode": "RetroArch의 AI Service 설정에서 이미지 모드(Image Mode)를 선택하세요",
+  "retroPro": "SnapApp Pro에는 제한이 없습니다. SnapApp Translate를 여세요"
  },
  "tr": {
   "appShort": "SnapApp Translate",
@@ -320,7 +356,13 @@
   "locked": "$1 ücretsiz çevirinizi kullandınız",
   "failed": "Olmadı. Bir kez daha deneyin.",
   "open": "SnapApp Translate'i aç",
-  "quit": "Çık"
+  "quit": "Çık",
+  "retroarch": "RetroArch: AI Service tuşu oyunu çevirir",
+  "retroHow": "RetroArch ayarlarında AI Service'i açın ve kısayol tuşlarında AI Service'e bir tuş verin. Adresi $1; RetroArch bunu kendiliğinden kullanır.",
+  "retroTaken": "Bu bilgisayardaki başka bir program $1 adresini kullanıyor. Onu kapatıp bunu yeniden açın.",
+  "retroLanguage": "Önce SnapApp Translate'i açıp bu dili indirin",
+  "retroMode": "RetroArch'ın AI Service ayarlarında görüntü modunu (Image Mode) seçin",
+  "retroPro": "SnapApp Pro sınırı kaldırır: SnapApp Translate'i açın"
  },
  "de": {
   "appShort": "SnapApp Translate",
@@ -366,7 +408,13 @@
   "locked": "Deine $1 kostenlosen Übersetzungen sind aufgebraucht",
   "failed": "Das hat nicht geklappt. Versuche es noch einmal.",
   "open": "SnapApp Translate öffnen",
-  "quit": "Beenden"
+  "quit": "Beenden",
+  "retroarch": "RetroArch: Die Taste für AI Service übersetzt das Spiel",
+  "retroHow": "Schalten Sie in den Einstellungen von RetroArch AI Service ein und geben Sie ihm unter den Hotkeys eine Taste. Die Adresse ist $1, RetroArch verwendet sie von selbst.",
+  "retroTaken": "Ein anderes Programm auf diesem PC verwendet $1. Schließen Sie es und schalten Sie dies wieder ein.",
+  "retroLanguage": "Öffnen Sie zuerst SnapApp Translate und laden Sie diese Sprache",
+  "retroMode": "Wählen Sie in RetroArch bei AI Service den Bildmodus (Image Mode)",
+  "retroPro": "SnapApp Pro hebt die Grenze auf: Öffnen Sie SnapApp Translate"
  },
  "fr": {
   "appShort": "SnapApp Translate",
@@ -412,7 +460,13 @@
   "locked": "Vos $1 traductions gratuites sont épuisées",
   "failed": "Cela n'a pas marché. Réessayez.",
   "open": "Ouvrir SnapApp Translate",
-  "quit": "Quitter"
+  "quit": "Quitter",
+  "retroarch": "RetroArch : la touche AI Service traduit le jeu",
+  "retroHow": "Dans RetroArch, activez AI Service dans les réglages et donnez-lui une touche dans les raccourcis. Son adresse est $1, celle que RetroArch utilise d'office.",
+  "retroTaken": "Un autre programme de ce PC utilise $1. Fermez-le, puis réactivez cette option.",
+  "retroLanguage": "Ouvrez d'abord SnapApp Translate et téléchargez cette langue",
+  "retroMode": "Choisissez le mode image (Image Mode) dans les réglages AI Service de RetroArch",
+  "retroPro": "SnapApp Pro supprime la limite : ouvrez SnapApp Translate"
  },
  "es": {
   "appShort": "SnapApp Translate",
@@ -458,7 +512,13 @@
   "locked": "Has usado tus $1 traducciones gratis",
   "failed": "No ha funcionado. Inténtalo otra vez.",
   "open": "Abrir SnapApp Translate",
-  "quit": "Salir"
+  "quit": "Salir",
+  "retroarch": "RetroArch: la tecla de AI Service traduce el juego",
+  "retroHow": "En RetroArch, activa AI Service en los ajustes y asígnale una tecla en las teclas rápidas. Su dirección es $1, la que RetroArch ya usa.",
+  "retroTaken": "Otro programa de este PC usa $1. Ciérralo y vuelve a activar esto.",
+  "retroLanguage": "Primero abre SnapApp Translate y descarga este idioma",
+  "retroMode": "Elige el modo imagen (Image Mode) en los ajustes de AI Service de RetroArch",
+  "retroPro": "SnapApp Pro quita el límite: abre SnapApp Translate"
  },
  "pt_BR": {
   "appShort": "SnapApp Translate",
@@ -504,7 +564,13 @@
   "locked": "Suas $1 traduções grátis acabaram",
   "failed": "Não deu certo. Tente mais uma vez.",
   "open": "Abrir o SnapApp Translate",
-  "quit": "Sair"
+  "quit": "Sair",
+  "retroarch": "RetroArch: a tecla do AI Service traduz o jogo",
+  "retroHow": "No RetroArch, ative o AI Service nas configurações e defina uma tecla para ele nas teclas de atalho. O endereço é $1, o mesmo que o RetroArch já usa.",
+  "retroTaken": "Outro programa deste PC usa $1. Feche-o e ative isto de novo.",
+  "retroLanguage": "Abra primeiro o SnapApp Translate e baixe este idioma",
+  "retroMode": "Escolha o modo de imagem (Image Mode) nas configurações do AI Service do RetroArch",
+  "retroPro": "O SnapApp Pro remove o limite: abra o SnapApp Translate"
  },
  "it": {
   "appShort": "SnapApp Translate",
@@ -550,7 +616,13 @@
   "locked": "Hai usato le tue $1 traduzioni gratuite",
   "failed": "Non ha funzionato. Riprova.",
   "open": "Apri SnapApp Translate",
-  "quit": "Esci"
+  "quit": "Esci",
+  "retroarch": "RetroArch: il tasto AI Service traduce il gioco",
+  "retroHow": "In RetroArch attiva AI Service nelle impostazioni e assegnagli un tasto nelle scorciatoie. L'indirizzo è $1, quello che RetroArch usa già.",
+  "retroTaken": "Un altro programma su questo PC usa $1. Chiudilo e riattiva questa opzione.",
+  "retroLanguage": "Prima apri SnapApp Translate e scarica questa lingua",
+  "retroMode": "Scegli la modalità immagine (Image Mode) nelle impostazioni AI Service di RetroArch",
+  "retroPro": "SnapApp Pro toglie il limite: apri SnapApp Translate"
  },
  "pl": {
   "appShort": "SnapApp Translate",
@@ -596,6 +668,12 @@
   "locked": "Darmowe tłumaczenia ($1) zostały wykorzystane",
   "failed": "Nie udało się. Spróbuj jeszcze raz.",
   "open": "Otwórz SnapApp Translate",
-  "quit": "Zakończ"
+  "quit": "Zakończ",
+  "retroarch": "RetroArch: klawisz AI Service tłumaczy grę",
+  "retroHow": "W RetroArch włącz AI Service w ustawieniach i przypisz mu klawisz w skrótach. Adres to $1, RetroArch używa go domyślnie.",
+  "retroTaken": "Inny program na tym komputerze używa $1. Zamknij go i włącz to ponownie.",
+  "retroLanguage": "Najpierw otwórz SnapApp Translate i pobierz ten język",
+  "retroMode": "Wybierz tryb obrazu (Image Mode) w ustawieniach AI Service w RetroArch",
+  "retroPro": "SnapApp Pro znosi limit: otwórz SnapApp Translate"
  }
 }

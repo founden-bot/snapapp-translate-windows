@@ -112,3 +112,24 @@ jobs:
       - if: always()
         shell: bash
         run: 7z a -bso0 "seen-${{ matrix.test }}.zip" "seen-${{ matrix.test }}" && gh release upload "$TAG" "seen-${{ matrix.test }}.zip" --clobber
+  retroarch:
+    # RetroArch itself on x64, with this app as its AI Service.
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - shell: bash
+        run: |
+          gh release download "$TAG" -p kit.zip && 7z x -bso0 kit.zip &
+          curl -sfL -o ra.7z https://buildbot.libretro.com/stable/1.22.2/windows/x86_64/RetroArch.7z && 7z x -bso0 -ora ra.7z & curl -sfL -o lutro.zip https://buildbot.libretro.com/nightly/windows/x86_64/latest/lutro_libretro.dll.zip &
+          wait; folder=$(dirname "$(find ra -name retroarch.exe | head -1)"); mkdir -p "$folder/cores"; 7z x -bso0 -y -o"$folder/cores" lutro.zip; echo "RETRO=$folder" >> "$GITHUB_ENV"; ls "$folder" | head -40
+      - shell: pwsh
+        run: |
+          foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
+          foreach ($i in 1..4) { Stop-Process -Name msedge, ServerManager, StartMenuExperienceHost, OneDrive, wsl -Force -ErrorAction Ignore; Start-Sleep 1 }
+          $p = Start-Process node -ArgumentList 'tests/retroarch.mjs','app','hand/hand.exe','said-retro',$env:RETRO -PassThru -NoNewWindow
+          if (-not $p.WaitForExit(420000)) { $p.Kill(); 'took too long'; exit 1 }
+          exit $p.ExitCode
+      - if: always()
+        shell: bash
+        run: 7z a -bso0 said-retro.zip said-retro && gh release upload "$TAG" said-retro.zip --clobber

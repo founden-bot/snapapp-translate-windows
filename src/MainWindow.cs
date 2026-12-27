@@ -23,7 +23,7 @@ namespace SnapAppWindows
         private void Home()
         {
             var missing = Languages.Missing(Settings.From, Settings.To);
-            Tell(new { t = "home", from = Settings.From, to = Settings.To, froms = Languages.From, tos = Languages.To, megabytes = missing.Count == 0 ? 0 : Math.Max(1, (int)Math.Round(Languages.Bytes(missing) / 1e6)), percent, trouble, keys = Settings.Chosen.Id, begins = Settings.Begins.Select(b => b.Id).ToArray(), letters = Settings.Keys4.Select(k => k.Key.ToString()).ToArray(), taken = host.Taken, start = Settings.StartsWithWindows, startShown = !Updater.IsStore });
+            Tell(new { t = "home", from = Settings.From, to = Settings.To, froms = Languages.From, tos = Languages.To, megabytes = missing.Count == 0 ? 0 : Math.Max(1, (int)Math.Round(Languages.Bytes(missing) / 1e6)), percent, trouble, keys = Settings.Chosen.Id, begins = Settings.Begins.Select(b => b.Id).ToArray(), letters = Settings.Keys4.Select(k => k.Key.ToString()).ToArray(), taken = host.Taken, start = Settings.StartsWithWindows, startShown = !Updater.IsStore, retroarch = Settings.ForRetroArch && !host.Deaf, deaf = host.Deaf, address = Service.Address });
         }
 
         protected override async Task Heard(Dictionary<string, object> message)
@@ -39,6 +39,7 @@ namespace SnapAppWindows
                 case "get": await Get(); break;
                 case "keys": host.Choose(Settings.Begins.First(b => b.Id == Json.Text(message, "id"))); Home(); break;
                 case "start": Settings.StartsWithWindows = Equals(message["on"], true); break;
+                case "retroarch": host.Serve(Equals(message["on"], true)); Home(); break;
             }
         }
 
