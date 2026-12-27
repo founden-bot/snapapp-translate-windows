@@ -66,6 +66,9 @@ try {
   run = await open({ ai_service_url: 'http://localhost:4404/live', video_fullscreen: true, video_windowed_fullscreen: true }); await shot('retro-8-full'); await key(); await wait(4000); is(/ship/i.test(all(last())), 'on the whole screen'); await shot('retro-9-full-translated'); place('on the whole screen');
   await tellRetro('FULLSCREEN_TOGGLE'); await wait(5000); await shot('retro-10-window-again'); place('in a window again, while the same words stay'); run.kill(); await wait(1500);
 
+  // ---------- its Narrator Mode ----------
+  run = await open({ ai_service_mode: 2, accessibility_enable: true }); n = last().n; await key(); one = await next(n, 15000); is(/ship/i.test(all(one)), `Narrator Mode gets the text: ${all(one)}`); run.kill(); await wait(1500);
+
   // ---------- when the free ones are used up ----------
   for (let i = 0; i < 20 && last().Left > 0; i++) await ask('http://localhost:4404/?output=image,png', scene);
   run = await open(); await key(); await wait(2500); is(last().Kind === 'locked', `the free ones are used up: ${last().Kind}`); await shot('retro-11-used-up'); run.kill();
