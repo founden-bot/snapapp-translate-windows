@@ -23,7 +23,7 @@ const key = () => new Promise((done) => { const line = createSocket('udp4'); lin
 const scene = readFileSync('tests/retro/scene1.png');
 
 try {
-  await hand('display', 1600, 1000); await wait(1500); await hand('keys', '{ESC}'); await start(); const app = await page(); await app.until(`document.body.dataset.view === 'home'`);
+  say(`        display: ${await hand('display', 1280, 1024)}`); await hand('taskbar', 'off'); await wait(1500); await hand('keys', '{ESC}'); await start(); const app = await page(); await app.until(`document.body.dataset.view === 'home'`);
   is((await ask('http://127.0.0.1:4404/?output=image,png', scene)).status === 0, 'nobody answers while the switch is off');
   await app.run(`document.getElementById('retroarch').click()`); await wait(700);
   is(await app.run(`return !document.getElementById('retro-how').hidden && document.getElementById('retro-how').textContent.includes('http://localhost:4404')`), `the switch says how: ${await app.run(`return document.getElementById('retro-how').textContent`)}`); await app.shot('page-1-switch');
@@ -41,7 +41,7 @@ try {
 
   // ---------- RetroArch ----------
   const config = path.join(retro, 'test.cfg');
-  const set = { ai_service_enable: true, ai_service_mode: 0, ai_service_pause: false, input_ai_service: 'f8', network_cmd_enable: true, network_cmd_port: 55355, stdin_cmd_enable: false, video_driver: 'd3d11', audio_enable: false, video_fullscreen: false, pause_nonactive: false, menu_enable_widgets: true, video_scale: 3, video_windowed_position_x: 60, config_save_on_exit: false, check_firmware_before_loading: false, notification_show_autoconfig: false, video_font_enable: true, video_smooth: false, log_verbosity: true };
+  const set = { ai_service_enable: true, ai_service_mode: 0, ai_service_pause: false, input_ai_service: 'f8', network_cmd_enable: true, network_cmd_port: 55355, stdin_cmd_enable: false, video_driver: 'd3d11', audio_enable: false, video_fullscreen: false, pause_nonactive: false, menu_enable_widgets: true, video_scale: 3, video_windowed_position_x: 60, video_windowed_position_y: 0, video_window_save_positions: true, config_save_on_exit: false, check_firmware_before_loading: false, notification_show_autoconfig: false, video_font_enable: true, video_smooth: false, log_verbosity: true };
   const open = async (more = {}) => { writeFileSync(config, Object.entries({ ...set, ...more }).map(([k, v]) => `${k} = "${v}"`).join('\n')); const run = spawn(path.join(retro, 'retroarch.exe'), ['--config', config, '--verbose', '--log-file', path.join(said, 'retroarch.log'), '-L', path.join(retro, 'cores', 'lutro_libretro.dll'), path.join(game, 'main.lua')], { cwd: retro, stdio: 'ignore' }); await wait(9000); return run; };
   let run = await open(); say(`        windows: ${await hand('windows')}`); await shot('retro-1-game');
   let n = last().n; began = Date.now(); await key(); one = await next(n); tell(one); is(/ship/i.test(all(one)) && /inn/i.test(all(one)), `RetroArch's own key: translated ${Date.now() - began} ms after it was pressed`);
