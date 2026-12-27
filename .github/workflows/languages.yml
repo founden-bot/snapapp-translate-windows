@@ -1,0 +1,22 @@
+name: languages
+# Makes the packs the app fetches (web/languages.json) from Mozilla's own files, checks every sum, and puts them on one release.
+on:
+  workflow_dispatch:
+    inputs:
+      names: { description: "Only these packs (jaen,enja); all of them when empty", default: '' }
+      tag: { description: "The release they go on", default: 'languages-1' }
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -yq zstd zip >/dev/null; node scripts/languages.mjs pack packs ${{ inputs.names }}
+      - env: { TAG: "${{ inputs.tag }}" }
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "Languages" --notes "The languages SnapApp Translate fetches when someone chooses them: Mozilla's translation models for Firefox (MPL-2.0) and readers for Korean and Cyrillic (Apache-2.0), unchanged. Every file is checked against web/languages.json, here and again in the app." --target "$GITHUB_SHA"
+          gh release upload "$TAG" packs/*.zip --clobber

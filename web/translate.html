@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapApp Translate</title>
+  <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="translate.css">
+</head>
+<body>
+  <main>
+    <header><img src="icons/32.png" alt="" width="24" height="24"><span data-t="appShort"></span></header>
+    <h1 data-t="homeTitle"></h1>
+    <p class="lead" id="lead"></p>
+
+    <section class="card" aria-label="Languages">
+      <div class="pair">
+        <label><span data-t="from"></span><select id="from"></select></label>
+        <button class="swap" id="swap" type="button"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6h11m0 0-3-3m3 3-3 3M15 12H4m0 0 3-3m-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <label><span data-t="to"></span><select id="to"></select></label>
+      </div>
+      <button class="primary large" id="get" type="button" hidden></button>
+      <div class="meter" id="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i id="meter-fill"></i></div>
+      <p class="state" id="state" role="status"></p>
+      <button class="primary large" id="pick" type="button" data-t="pick" hidden></button>
+    </section>
+
+    <section aria-labelledby="keys-title">
+      <h2 id="keys-title" data-t="shortcuts"></h2>
+      <div class="line"><span data-t="keyPick"></span><kbd></kbd></div>
+      <div class="line"><span data-t="keyAgain"></span><kbd></kbd></div>
+      <div class="line"><span data-t="keyLive"></span><kbd></kbd></div>
+      <div class="line"><span data-t="keyOriginal"></span><kbd></kbd></div>
+      <label class="line"><span data-t="keysWith"></span><select id="keys"></select></label>
+      <p class="warn" id="taken" data-t="taken" hidden></p>
+      <label class="line" id="start-line"><span data-t="atStart"></span><input type="checkbox" id="start" role="switch"></label>
+    </section>
+
+    <p class="quiet" data-t="games"></p>
+    <p class="quiet" data-t="privacyLine"></p>
+    <p class="quiet"><span id="pro-state"></span> <button class="link" id="home-pro" type="button" data-t="getPro"></button></p>
+    <p class="quiet"><a href="licences.html" id="licences" data-t="licences"></a></p>
+  </main>
+
+  <dialog id="pro-window" aria-labelledby="pro-title">
+    <h2 id="pro-title" data-t="proTitle"></h2>
+    <p id="pro-body"></p>
+    <p class="price" id="pro-price" hidden></p>
+    <div class="actions">
+      <button class="primary large" id="pro-buy" type="button" data-t="getPro"></button>
+      <button class="link quiet" id="pro-close" type="button" data-t="notNow"></button>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span></div>
+  <script type="module" src="translate.js"></script>
+</body>
+</html>

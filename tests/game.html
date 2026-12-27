@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>Test game 0</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; color: #fff; font-family: "Yu Gothic UI", "Yu Gothic", "MS Gothic", sans-serif; background: linear-gradient(160deg, #1b2b4b, #4d7a6a 55%, #c98a4b); }
+  #menu { position: absolute; left: 60px; top: 36px; font-size: 28px; font-weight: 600; text-shadow: 0 2px 4px #000; } #menu div { margin: 14px 0; cursor: pointer; }
+  #said { position: absolute; left: 80px; right: 80px; bottom: 34px; height: 150px; box-sizing: border-box; padding: 18px 30px; background: rgba(8, 12, 30, .78); border: 3px solid #d9c27a; border-radius: 14px; }
+  #who { color: #ffd97a; font-size: 24px; margin-bottom: 6px; } #text { font-size: 27px; line-height: 1.4; font-weight: 600; }
+  canvas { position: absolute; inset: 0; }
+</style></head>
+<body><canvas id="sky"></canvas><div id="menu"><div>つづきから</div><div>設定</div><div>終了</div></div><div id="said"><div id="who">リナ</div><div id="text"></div></div>
+<script>
+  // The words change every four seconds once #plays; with #moves, stars drift behind them all the time. A press anywhere counts in the title.
+  const LINES = ['この先の洞窟には古い宝物が眠っていると言われている。', '橋はもう長くは持たない。急いで川を渡ろう。', '村長に会ったら、三つの鍵について聞いてください。', '今日はもう遅いから、宿屋で休みましょう。'];
+  let at = 0, pressed = 0; const text = document.getElementById('text'); text.textContent = LINES[0];
+  if (/plays/.test(location.hash)) setInterval(() => { at = (at + 1) % LINES.length; text.textContent = LINES[at]; }, 4000);
+  addEventListener('pointerdown', () => { document.title = `Test game ${++pressed}`; });
+  if (/moves/.test(location.hash)) { const c = document.getElementById('sky'), g = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; const stars = Array.from({ length: 90 }, (_, i) => [i * 97 % c.width, i * 61 % c.height, 1 + i % 4]); setInterval(() => { g.clearRect(0, 0, c.width, c.height); g.fillStyle = 'rgba(255,255,255,.7)'; for (const s of stars) { s[0] = (s[0] + s[2]) % c.width; g.fillRect(s[0], s[1], s[2] + 1, s[2] + 1); } }, 33); }
+</script></body></html>

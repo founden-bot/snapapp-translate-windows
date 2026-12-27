@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>snapapp-translate</id>
+    <version>1.0.0</version>
+    <packageSourceUrl>https://github.com/founden-bot/snapapp-translate-windows/tree/main/chocolatey</packageSourceUrl>
+    <owners>snapapp</owners>
+    <title>SnapApp Translate</title>
+    <authors>O-mega Enterprise, Inc.</authors>
+    <projectUrl>https://snapapp.im/translate-screen-windows</projectUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/founden-bot/snapapp-steps-recorder@main/docs/icon-256.png</iconUrl>
+    <copyright>Copyright O-mega Enterprise, Inc. All rights reserved.</copyright>
+    <licenseUrl>https://snapapp.im/legal/terms</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/founden-bot/snapapp-translate-windows</projectSourceUrl>
+    <docsUrl>https://snapapp.im/translate-screen-windows</docsUrl>
+    <bugTrackerUrl>https://github.com/founden-bot/snapapp-translate-windows/issues</bugTrackerUrl>
+    <tags>translator screen-translator game-translator ocr offline japanese visual-novel manga subtitles overlay</tags>
+    <summary>Translates games, comics, videos and programs right on the screen, on the PC itself: no key, no account, no service.</summary>
+    <description><![CDATA[
+Press Alt+Shift+T in any program or game and drag over the words, or click a window. The translation lies over them, in the same place and in the same colours. Turn on Live and that part is read again whenever it changes: the lines of a game, a chat, or subtitles that are part of a video.
+
+## Features
+- Reads 23 languages, among them Japanese (also written downwards, as in manga), Chinese, Korean, English and Russian, and translates between them
+- Reads and translates on the PC: no key for a service, no account, and it works offline once a language is downloaded
+- Clicks and keys go through the translation to the game under it
+- One shortcut for the same part again, one for the original and back; copies the original or the translation
+- Windows 10 (1809) or later and Windows 11, x64 and Arm64
+
+## Notes
+- Installs for the current user and needs no administrator. Each language is a download of 13 to 60 MB, made in the app.
+- A game has to run in a window or a borderless window; nothing can be shown over exclusive full screen.
+- The first 15 translations are free, live ones of up to five minutes included. After that it needs SnapApp Pro, a paid upgrade.
+]]></description>
+    <releaseNotes>https://github.com/founden-bot/snapapp-translate-windows/releases/tag/v1.0.0</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

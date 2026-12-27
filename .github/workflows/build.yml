@@ -1,0 +1,114 @@
+name: build
+# Builds the app and its installer, checks the rules, and has a hand use it on Windows Server (x64) and Windows 11 (Arm64).
+# Everything lands on the prerelease named after the run.
+on:
+  workflow_dispatch:
+    inputs:
+      os: { description: "Which machines use it", default: '["windows-2025", "windows-11-arm"]' }
+      pictures: { description: "Also a run whose translation shows in the pictures", type: boolean, default: false }
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: build-${{ github.run_number }}
+  SNAPAPP_APP: translate
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          $v = (Get-Content VERSION).Trim(); "V=$v" >> $env:GITHUB_ENV
+          dotnet build src/SnapAppTranslate.csproj -c Release -p:Version=$v -o out/app --nologo -v q
+          if ($LASTEXITCODE) { exit 1 }
+          Remove-Item out/app/*.xml, out/app/*Wpf* -ErrorAction Ignore
+          dotnet build tests/Hand.csproj -c Release -o out/hand --nologo -v q
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem out/app -Recurse -File | Select-Object @{n='File';e={Resolve-Path $_.FullName -Relative}}, Length
+      - name: Rules
+        run: |
+          $p = Start-Process "out/app/SnapApp Translate.exe" -ArgumentList '--self-test','out/rules.txt' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); 'took too long'; exit 1 }
+          Get-Content out/rules.txt
+          exit $p.ExitCode
+      - name: Installer
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Select-Object -Last 2 }
+          & $iscc /Q "/DAppVersion=$env:V" installer/translate.iss
+          if ($LASTEXITCODE) { exit 1 }
+      - shell: bash
+        run: |
+          sed -i 's/\r$//' scripts/release.sh
+          (cd out && 7z a -bso0 kit.zip app hand ../tests)
+          bash scripts/release.sh out/SnapApp-Translate-Setup-*.exe out/kit.zip out/rules.txt
+  live:
+    needs: build
+    strategy: { fail-fast: false, matrix: { os: "${{ fromJSON(inputs.os) }}" } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - shell: bash
+        run: gh release download "$TAG" -p kit.zip -p '*-Setup-*.exe' && 7z x -bso0 kit.zip
+      - name: Rules on this machine
+        run: |
+          $p = Start-Process "app/SnapApp Translate.exe" -ArgumentList '--self-test','rules.txt' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); 'took too long'; exit 1 }
+          Get-Content rules.txt
+      - name: Installs, starts, leaves
+        shell: pwsh
+        run: |
+          $setup = (Get-Item *-Setup-*.exe).FullName; $app = "$env:LOCALAPPDATA\Programs\SnapApp Translate"; $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          function Started { (Get-ItemProperty $run -ErrorAction Ignore).'SnapApp Translate' }
+          $s = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru; "setup ended by itself: $($s.WaitForExit(90000)), code $($s.ExitCode)"
+          Start-Sleep 5
+          "installed: $(Test-Path "$app\SnapApp Translate.exe"), next to the clock: $(@(Get-Process 'SnapApp Translate' -ErrorAction Ignore).Count), starts with Windows: $(Started)"
+          Start-Process "$app\SnapApp Translate.exe"; Start-Sleep 12
+          "running: $(@(Get-Process 'SnapApp Translate' -ErrorAction Ignore).Count), window: $((Get-Process 'SnapApp Translate' -ErrorAction Ignore).MainWindowTitle)"
+          Get-Content "$env:LOCALAPPDATA\SnapApp Translate\log.txt" -ErrorAction Ignore
+          Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES'; Start-Sleep 10
+          "after uninstall: $(Test-Path "$app\SnapApp Translate.exe"), running: $(@(Get-Process 'SnapApp Translate' -ErrorAction Ignore).Count), starts with Windows: $(Started)"
+      - name: A hand uses it
+        shell: pwsh
+        run: |
+          foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
+          Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' TranslateEnabled 0 -Type DWord # the test game is a page: Edge would offer to translate it
+          # The test machine offers to install Linux every minute, in a window over everything: its starter does nothing here.
+          $wsl = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'; New-Item $wsl -Force | Out-Null; Set-ItemProperty $wsl Debugger 'C:\Windows\System32\rundll32.exe'
+          foreach ($i in 1..6) { Stop-Process -Name msedge, WWAHost, UserOOBEBroker, CloudExperienceHostBroker, OneDrive, OneDriveSetup, wsl, ServerManager, StartMenuExperienceHost -Force -ErrorAction Ignore; Start-Sleep 1 }
+          $p = Start-Process node -ArgumentList 'tests/live.mjs','app','hand/hand.exe','said' -PassThru -NoNewWindow
+          if (-not $p.WaitForExit(480000)) { $p.Kill(); 'took too long'; exit 1 }
+          exit $p.ExitCode
+      - if: always()
+        shell: bash
+        run: |
+          cp rules.txt said/ 2>/dev/null; mv said "said-${{ matrix.os }}" && 7z a -bso0 "said-${{ matrix.os }}.zip" "said-${{ matrix.os }}"
+          gh release upload "$TAG" "said-${{ matrix.os }}.zip" --clobber
+  seen:
+    # live: the same again with the translation left in pictures of the screen, to look at what people see; it steps aside for each reading, as on an older Windows 10.
+    # pictures: those of the website and the listings.
+    if: inputs.pictures
+    needs: build
+    strategy: { fail-fast: false, matrix: { test: [live, pictures] } }
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    steps:
+      - shell: bash
+        run: gh release download "$TAG" -p kit.zip && 7z x -bso0 kit.zip
+      - shell: pwsh
+        env: { SNAPAPP_TRANSLATE_SHOW: "1", SNAPAPP_SNIP_SHOW_BAR: "1", SNAPAPP_TRANSLATE_SHOW_BAR: "1" }
+        run: |
+          foreach ($k in @(@('Windows\OOBE','DisablePrivacyExperience'), @('Edge','HideFirstRunExperience'))) { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" -Force | Out-Null; Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\$($k[0])" $k[1] 1 -Type DWord }
+          Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' TranslateEnabled 0 -Type DWord # the test game is a page: Edge would offer to translate it
+          # The test machine offers to install Linux every minute, in a window over everything: its starter does nothing here.
+          $wsl = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'; New-Item $wsl -Force | Out-Null; Set-ItemProperty $wsl Debugger 'C:\Windows\System32\rundll32.exe'
+          foreach ($i in 1..6) { Stop-Process -Name msedge, WWAHost, UserOOBEBroker, CloudExperienceHostBroker, OneDrive, OneDriveSetup, wsl, ServerManager, StartMenuExperienceHost -Force -ErrorAction Ignore; Start-Sleep 1 }
+          $p = Start-Process node -ArgumentList 'tests/${{ matrix.test }}.mjs','app','hand/hand.exe','seen-${{ matrix.test }}' -PassThru -NoNewWindow
+          if (-not $p.WaitForExit(420000)) { $p.Kill(); 'took too long'; exit 1 }
+          exit $p.ExitCode
+      - if: always()
+        shell: bash
+        run: 7z a -bso0 "seen-${{ matrix.test }}.zip" "seen-${{ matrix.test }}" && gh release upload "$TAG" "seen-${{ matrix.test }}.zip" --clobber

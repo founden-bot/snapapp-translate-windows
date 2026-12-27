@@ -1,0 +1,33 @@
+/* On top of page.css, which the Steps Recorder's page has too. */
+body:not([data-view]) main { visibility: hidden; }
+main { max-width: 600px; margin: 0 auto; padding: 28px 24px 40px; }
+header { display: flex; align-items: center; gap: 8px; font-weight: 650; margin-bottom: 22px; }
+h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.2; letter-spacing: -0.01em; }
+.lead { margin: 0 0 20px; font-size: 16px; }
+.lead b, kbd { font: inherit; font-weight: 650; padding: 2px 9px; border-radius: 7px; background: #eef1f5; white-space: nowrap; }
+.card { padding: 18px 20px 20px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 10px; }
+.pair label { display: grid; gap: 6px; font-weight: 600; }
+select { font: inherit; font-weight: 600; color: inherit; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: #eef1f5; }
+.swap { width: 40px; min-height: 40px; padding: 0; border-radius: 10px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+.swap:hover { background: #eef1f5; color: var(--ink); }
+.card > .primary { width: 100%; margin-top: 16px; justify-content: center; }
+.meter { height: 8px; margin-top: 18px; border-radius: 4px; background: #e6eaef; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--blue); transition: width 0.2s; }
+.state { margin: 10px 0 0; color: var(--muted); text-align: center; }
+section + section { margin-top: 26px; }
+h2 { margin: 0 0 6px; font-size: 15px; }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 42px; }
+.line + .line { border-top: 1px solid var(--line); }
+.line select { width: auto; min-height: 34px; }
+.line input { appearance: none; flex: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: #c4cbd5; position: relative; cursor: pointer; transition: background 0.15s; }
+.line input::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 18px; border-radius: 50%; background: #fff; transition: translate 0.15s; }
+.line input:checked { background: var(--blue); }
+.line input:checked::before { translate: 16px 0; }
+:is(select, input):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.warn, .state.warn { color: var(--red); }
+main > .quiet { margin: 14px 0 0; font-size: 13px; }
+section + .quiet { margin-top: 24px; }
+.quiet a { color: inherit; }
+@media (max-width: 460px) { .pair { grid-template-columns: 1fr; } .swap { justify-self: center; } }
+@media (prefers-reduced-motion: reduce) { .line input, .line input::before, .meter i { transition: none; } }

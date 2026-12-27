@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- What the pictures of the app are taken of: a game, a comic and a film of our own. ?scene=game|comic|film&lang=ja|en|ko -->
+<html><head><meta charset="utf-8"><title>Scene</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #0c1230; font-family: "Segoe UI", "Yu Gothic UI", "Malgun Gothic", sans-serif; }
+  .all { position: absolute; inset: 0; background: url(scene.svg) center / cover; }
+  /* the game */
+  .menu { position: absolute; left: 4vw; top: 4vw; font-size: 2vw; line-height: 1; font-weight: 600; color: #fff; text-shadow: 0 .2vw .4vw #0b1230; } .menu div { margin-bottom: 1.5vw; }
+  .quest { position: absolute; right: 4vw; top: 3.4vw; padding: 1.1vw 1.8vw; font-size: 1.7vw; font-weight: 600; color: #fff; background: #0f1938; border-radius: 1vw; }
+  .talk { position: absolute; left: 7vw; right: 7vw; bottom: 3.4vw; height: 13vw; box-sizing: border-box; padding: 2vw 3vw; background: #0f1938; border: .22vw solid #d9c27a; border-radius: 1.2vw; color: #fff; }
+  .who { font-size: 1.9vw; font-weight: 600; color: #ffd97a; margin-bottom: .9vw; } .says { font-size: 2.2vw; line-height: 1.5; font-weight: 600; }
+  /* the comic */
+  .page { position: absolute; inset: 0; background: #e9e9ec; } .sheet { position: absolute; left: 14vw; right: 14vw; top: 2vw; bottom: 2vw; background: #fff; box-shadow: 0 1vw 3vw rgba(0,0,0,.2); }
+  .panel { position: absolute; border: .3vw solid #111; overflow: hidden; background: #ddd; } .panel::before { content: ''; position: absolute; inset: 0; background: url(scene.svg) var(--at) / var(--by); filter: grayscale(1) contrast(1.25) brightness(1.5); }
+  .balloon { position: absolute; background: #fff; border: .25vw solid #111; border-radius: 50%; display: grid; place-items: center; } .balloon p { margin: 0; writing-mode: vertical-rl; font-size: 2vw; line-height: 1.45; font-weight: 600; color: #111; white-space: pre-line; }
+  /* the film */
+  .film { position: absolute; left: 0; right: 0; bottom: 7vw; text-align: center; font-size: 2.7vw; font-weight: 700; color: #fff; text-shadow: 0 0 .4vw #000, 0 .2vw .3vw #000; } .line { position: absolute; left: 3vw; right: 3vw; bottom: 3vw; height: .4vw; border-radius: 1vw; background: linear-gradient(90deg, #ff4d4d 38%, rgba(255,255,255,.4) 38%); }
+</style></head>
+<body><script>
+  const ask = new URLSearchParams(location.search), scene = ask.get('scene') ?? 'game', lang = ask.get('lang') ?? 'ja'; document.documentElement.lang = lang;
+  const GAME = {
+    ja: { menu: ['つづきから', 'はじめから', '設定'], quest: '船長と話そう', who: 'リナ', says: '船は明日の朝に出る。今夜は宿屋で休むといい。' },
+    en: { menu: ['Continue', 'New Game', 'Options'], quest: 'Talk to the captain', who: 'Lina', says: 'The ship leaves tomorrow morning. You should rest here tonight.' },
+  }[lang];
+  const el = (className, text) => { const e = document.createElement('div'); e.className = className; if (text) e.textContent = text; return e; };
+  if (scene === 'game') { const talk = el('talk'), menu = el('menu'); menu.append(...GAME.menu.map((m) => el('', m))); talk.append(el('who', GAME.who), el('says', GAME.says)); document.body.append(el('all'), menu, el('quest', GAME.quest), talk); document.title = 'Scene game'; }
+  if (scene === 'film') { document.body.append(el('all'), el('film', '오늘 밤은 여관에서 쉬는 게 좋겠어.'), el('line')); document.title = 'Scene film'; }
+  if (scene === 'comic') {
+    const sheet = el('sheet'), panel = (style, at, by) => { const p = el('panel'); p.style.cssText = `${style};--at:${at};--by:${by}`; return p; };
+    const balloon = (style, text) => { const b = el('balloon'), p = document.createElement('p'); p.textContent = text; b.style.cssText = style; b.append(p); return b; };
+    const one = panel('left:2vw;right:2vw;top:2vw;height:24vw', '70% 45%', '105vw'), two = panel('left:2vw;width:32vw;top:28vw;bottom:2vw', '0% 60%', '95vw'), three = panel('left:36vw;right:2vw;top:28vw;bottom:2vw', '42% 62%', '190vw');
+    one.append(balloon('right:3vw;top:2.4vw;width:13vw;height:18vw', '船はもう\n出てしまった\nの？'), balloon('left:3vw;top:3vw;width:13vw;height:17vw', '明日の朝まで\n待とう。')); sheet.append(one, two, three);
+    three.append(balloon('right:1.6vw;top:1.6vw;width:11vw;height:15vw', '今夜は\n寒いね。')); const page = el('page'); page.append(sheet); document.body.append(page); document.title = 'Scene comic';
+  }
+</script></body></html>
