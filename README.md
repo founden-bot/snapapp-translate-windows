@@ -58,3 +58,7 @@ Nothing your screen shows leaves your PC. The app downloads its languages from t
 `src/` is a small .NET Framework 4.8 program, `web/` the pages it shows in WebView2 (both are part of Windows). The reading is [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)'s PP-OCR models (Apache-2.0) on [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT); the translating is the models Mozilla made for [Firefox's own translation](https://github.com/mozilla/translations) (MPL-2.0) on [Bergamot](https://github.com/browsermt/bergamot-translator) (MPL-2.0). `web/licences.html` has the whole list. Every build is used by a real mouse on Windows Server 2025 (x64) and Windows 11 (Arm): `tests/live.mjs`.
 
 SnapApp is made by O-mega Enterprise, Inc. Questions: hello@snapapp.im
+
+## Also Included With One SnapApp Pro License (Zero-Upload Browser Openers)
+
+One [SnapApp Pro Lifetime license](https://snapapp.im/pricing#buy) also removes batch and folder limits on four 100% local browser openers (nothing uploaded, works on Windows, Mac, Linux, and iPad): [Microsoft Access (.mdb/.accdb)](https://snapapp.im/open-mdb-file), [Microsoft Visio (.vsd/.vsdx)](https://snapapp.im/open-vsd-file), [WordPerfect (.wpd) & MS Works (.wps)](https://snapapp.im/open-wpd-file), and [retired Microsoft Publisher (.pub)](https://snapapp.im/open-pub-file).
